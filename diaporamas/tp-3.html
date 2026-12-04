@@ -1074,7 +1074,7 @@ Atelier régional PASEC2024 · cours 2
 <p><strong>Production</strong> : <code>data/base_analytique_ses.rds</code> et les tableaux des écarts pour la <strong>section 3</strong> de la note (écarts entre sous-groupes) ; la définition des indices pour l’annexe technique.</p>
 <aside class="notes">
 <p>Déroulé : partie 1 (indices et quintiles) le mardi de 14 h 00 à 15 h 00, fiche A13b, puis travail personnel ; parties 2 à 5 (écarts, gradient, écarts bruts et sous contrôle) le mercredi de 10 h 30 à 15 h 00, fiche A22.</p>
-<p>Scripts : tp-r/tp/03_inegalites (essentiel, avancé, corrigé). Ce diaporama suit le corrigé ; l’indice de parité vient de la fiche A22 et du cahier de TP (il n’est pas dans le script corrigé).</p>
+<p>Scripts : tp-r/tp/03_inegalites (essentiel, avancé, corrigé). Ce diaporama suit le corrigé, y compris l’indice de parité de la fiche A22 (partie 3.2 bis du script).</p>
 <p>Tous les chiffres viennent du jeu simulé (Pays A, B et C) : ce ne sont pas des résultats PASEC. Les chiffres publiés cités dans les notes viennent de R/references_pasec2024.R, avec leur source.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
@@ -1127,8 +1127,8 @@ display:block!important;
 </tbody>
 </table>
 <aside class="notes">
-<p>La base de sortie ajoute : ses_simple et ses (indices construits), quintile_ses (quintiles de l’indice construit), SES_Q1 à SES_Q5 (quintiles de SES, méthode PASEC), SES_ecole (niveau socio-économique moyen des élèves de l’école).</p>
-<p>pasec_parite() et pasec_comparer() sont dans R/pasec_comparaisons.R : exécutez source(“R/pasec_comparaisons.R”, encoding = “UTF-8”) avant de les utiliser (le script essentiel ne le fait pas).</p>
+<p>La base de sortie ajoute : ses_simple et ses (indices construits), quintile_ses (quintiles de l’indice construit), SES_std (indice officiel SES standardisé, utilisé dans les modèles du TP 6), SES_Q1 à SES_Q5 (quintiles de SES, méthode PASEC, repris au TP 5 et au TP 6), SES_ecole (niveau socio-économique moyen des élèves de l’école).</p>
+<p>pasec_parite() et pasec_comparer() sont dans R/pasec_comparaisons.R : les scripts du TP 3 (essentiel et corrigé) les chargent dès le début avec source(“R/pasec_comparaisons.R”, encoding = “UTF-8”). Dans un autre script, ajoutez cette ligne avant de les utiliser.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
