@@ -1092,7 +1092,19 @@ Tuteurs et formateur principal · Atelier régional PASEC2024 · CRES
 </tr>
 </tbody>
 </table>
-
+<aside class="notes">
+<p>Avant le webinaire : relire le forum des J5 et J6 et choisir 4 ou 5 erreurs réelles (anonymisées). Pendant la démonstration, taper le code en direct dans RStudio, dans le projet tp-r, plutôt que montrer les diapositives : elles servent d’aide-mémoire.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section>
 <section class="title-slide slide level1 center">
@@ -1142,7 +1154,19 @@ Tuteurs et formateur principal · Atelier régional PASEC2024 · CRES
 </tr>
 </tbody>
 </table>
-
+<aside class="notes">
+<p>Remplacer ou compléter avec les erreurs réellement rencontrées sur le forum. R distingue majuscules et minuscules : qe6a_03 n’est pas qe6a_03.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
 <h2>Les codes 6 et 9 : le piège le plus courant</h2>
@@ -1164,7 +1188,19 @@ Tuteurs et formateur principal · Atelier régional PASEC2024 · CRES
 <pre><code>[1] 0.5784062</code></pre>
 </div>
 </div>
-
+<aside class="notes">
+<p>qe6a_33 : « as-tu un manuel de lecture ? » (1 = oui, 2 = non, 6 = réponse invalide, 9 = non-réponse). La 2e ligne compte les 6 et les 9 comme des « non » : la part d’élèves avec manuel est sous-estimée. La 3e ligne les écarte. Pour qe6a_34 (« peux-tu ramener ton manuel ? »), la case est vide pour les élèves sans manuel : la coder « non » est un choix défendable, mais il faut le décider et l’écrire. Dans vos scripts, la première ligne s’écrit eleves &lt;- pasec_lire(“eleves”).</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section></section>
 <section>
 <section class="title-slide slide level1 center">
@@ -1179,7 +1215,7 @@ Tuteurs et formateur principal · Atelier régional PASEC2024 · CRES
 <span id="cb7-3"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">summarise</span>(</span>
 <span id="cb7-4"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">eleves =</span> dplyr<span class="sc">::</span><span class="fu">n</span>(),</span>
 <span id="cb7-5"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">score  =</span> <span class="fu">mean</span>(LECT_PV1),</span>
-<span id="cb7-6"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">seuil  =</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">mean</span>(LECT_PV1 <span class="sc">&gt;=</span> <span class="fl">518.37</span>))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-6"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">seuil  =</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">mean</span>(LECT_PV1 <span class="sc">&gt;</span> <span class="fl">518.37</span>))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 2 × 4
   fille eleves score seuil
@@ -1188,7 +1224,19 @@ Tuteurs et formateur principal · Atelier régional PASEC2024 · CRES
 2     1   1804  512.  47.3</code></pre>
 </div>
 </div>
-
+<aside class="notes">
+<p>Taper le code en direct en expliquant : group_by découpe, summarise résume. Demander dans la discussion : « que décrit ce tableau : l’échantillon ou la population ? ».</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
 <h2>Étape 2 · Le même, pondéré</h2>
@@ -1198,7 +1246,7 @@ Tuteurs et formateur principal · Atelier régional PASEC2024 · CRES
 <span id="cb9-3"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">summarise</span>(</span>
 <span id="cb9-4"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">score =</span> stats<span class="sc">::</span><span class="fu">weighted.mean</span>(LECT_PV1, rwgt0),</span>
 <span id="cb9-5"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">seuil =</span> <span class="dv">100</span> <span class="sc">*</span> stats<span class="sc">::</span><span class="fu">weighted.mean</span>(</span>
-<span id="cb9-6"><a href aria-hidden="true" tabindex="-1"></a>      LECT_PV1 <span class="sc">&gt;=</span> <span class="fl">518.37</span>, rwgt0))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb9-6"><a href aria-hidden="true" tabindex="-1"></a>      LECT_PV1 <span class="sc">&gt;</span> <span class="fl">518.37</span>, rwgt0))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 2 × 3
   fille score seuil
@@ -1207,7 +1255,19 @@ Tuteurs et formateur principal · Atelier régional PASEC2024 · CRES
 2     1  497.  40.5</code></pre>
 </div>
 </div>
-
+<aside class="notes">
+<p>Les chiffres changent : le tableau décrit maintenant la population des élèves. Mais il manque encore l’incertitude, et une seule valeur plausible est utilisée.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
 <h2>Étape 3 · Avant-goût du J8 : avec erreur-type</h2>
@@ -1220,11 +1280,23 @@ Tuteurs et formateur principal · Atelier régional PASEC2024 · CRES
 <pre><code># A tibble: 2 × 5
   terme estimation erreur_type ic_bas ic_haut
   &lt;chr&gt;      &lt;dbl&gt;       &lt;dbl&gt;  &lt;dbl&gt;   &lt;dbl&gt;
-1 0           36.2        2.29   31.7    40.7
+1 0           36.2        2.31   31.6    40.7
 2 1           41.9        2.38   37.2    46.5</code></pre>
 </div>
 </div>
-
+<aside class="notes">
+<p>pasec_design() utilise le poids final et les 100 poids de réplication ; pasec_seuil() combine les 5 valeurs plausibles. C’est le contenu du J8 : ne pas tout expliquer ce soir. Message : les trois étapes donnent des chiffres proches mais pas identiques ; seule la troisième permet de dire si l’écart filles-garçons est réel.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
 <h2>Ce qu’il faut retenir</h2>
