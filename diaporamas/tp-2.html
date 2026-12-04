@@ -1053,7 +1053,7 @@ margin-right: 0; }
 
 <section class="quarto-title-block center">
   <h1 class="title">TP 2 · Poids, valeurs plausibles et erreurs-types</h1>
-  <p class="subtitle">Démonstration · mardi 26 janvier 2027, 9 h 30 (A13a et défi de réplication)</p>
+  <p class="subtitle">Démonstration et pratique · mardi 26 janvier 2027, 9 h 30 – 12 h 30 (A13a et défi de réplication)</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -1068,21 +1068,205 @@ Atelier régional PASEC2024 · cours 2
 <h2>Ce que vous allez faire</h2>
 <ul>
 <li>Constater qu’une moyenne <strong>non pondérée</strong> est biaisée.</li>
-<li>Déclarer le <strong>plan de sondage</strong> : poids et 100 répliques JK2.</li>
-<li>Utiliser les <strong>5 valeurs plausibles</strong> et les combiner.</li>
-<li>Estimer score moyen, % au-dessus du seuil, niveaux ; relever le <strong>défi</strong> de réplication.</li>
+<li>Déclarer le <strong>plan de sondage</strong> : poids final et 100 répliques JK2.</li>
+<li>Utiliser les <strong>5 valeurs plausibles</strong> et les combiner (règles de Rubin).</li>
+<li>Estimer le <strong>score moyen</strong>, le <strong>% au-dessus du seuil</strong>, la <strong>répartition par niveau</strong> et la <strong>dispersion</strong>, avec leur erreur-type.</li>
+<li>Relever le <strong>défi de réplication</strong> : retrouver 6 chiffres publiés pour votre pays.</li>
 </ul>
-
+<p><strong>Fiche de consigne A13a</strong> · production : un tableau des indicateurs et trois phrases pour la <strong>section 3</strong> de la note (situation des acquis).</p>
+<aside class="notes">
+<p>Déroulé : apports A13 de 8 h 30 à 9 h 30, puis TP de 9 h 30 à 12 h 30 (2 h 30 de pratique, dont le défi en binômes).</p>
+<p>Scripts : tp-r/tp/02_descriptifs (essentiel, avancé, corrigé). Ce diaporama suit le corrigé.</p>
+<p>Tous les chiffres viennent du jeu simulé de l’atelier (Pays A, B et C) : ce ne sont pas des résultats PASEC. Seuls les chiffres du défi sont des chiffres publiés, cités avec leur source.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
-<h2>1. L’échantillon n’est pas la population</h2>
+<h2>Où l’on en est : entrées et sorties du TP</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Fichier ou fonction</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Entrée</td>
+<td><code>data/base_analytique.rds</code> (TP 1)</td>
+<td>Relue par <code>pasec_base_analytique()</code></td>
+</tr>
+<tr class="even">
+<td>Outils</td>
+<td><code>pasec_design()</code>, <code>pasec_moyenne()</code>, <code>pasec_seuil()</code>, <code>pasec_niveaux()</code>, <code>pasec_dispersion()</code></td>
+<td>Plan de sondage, indicateurs avec les 5 valeurs plausibles</td>
+</tr>
+<tr class="odd">
+<td>Références</td>
+<td><code>R/references_pasec2024.R</code></td>
+<td>Chiffres publiés du rapport PASEC2024 (défi)</td>
+</tr>
+<tr class="even">
+<td>Sortie</td>
+<td><code>02_descriptifs.R</code> exécutable ; tableau du défi</td>
+<td>Repris en A14 : tableau Word (TP 6) et section 3</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>Si la base du TP 1 manque, pasec_base_analytique() exécute le corrigé du TP 1 : tout le monde peut commencer.</p>
+<p>Les fonctions sont dans R/pasec_fonctions.R et R/pasec_methodes.R (moteur JK2 et Rubin, dispersion) ; elles appliquent les règles des manuels PASEC (manuel d’exploitation et rapport technique PASEC2019).</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Trois outils, trois questions</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Outil PASEC</th>
+<th>Dans R</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Combien d’élèves du pays chaque élève représente-t-il ?</td>
+<td>Poids final <code>rwgt0</code> : inverse de la probabilité de tirage, corrigé de la non-réponse</td>
+<td><code>stats::weighted.mean()</code>, plan de sondage</td>
+</tr>
+<tr class="even">
+<td>Quelle incertitude vient du tirage des écoles ?</td>
+<td>100 poids de réplication JK2 (<code>rwgt1</code> à <code>rwgt100</code>)</td>
+<td><code>pasec_design()</code></td>
+</tr>
+<tr class="odd">
+<td>Quelle incertitude vient de la mesure des compétences ?</td>
+<td>5 valeurs plausibles, combinées par les règles de Rubin</td>
+<td><code>pasec_moyenne()</code>, <code>pasec_seuil()</code>, <code>pasec_niveaux()</code></td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>Rappel de A12 : environ 200 écoles par pays, tirées dans des strates avec une probabilité proportionnelle à leur taille ; une classe par école, au plus 28 élèves.</p>
+<p>JK2 : les écoles sont groupées en paires ; chaque réplique retire une école d’une paire et double le poids de l’autre ; la dispersion des 100 estimations donne la variance d’échantillonnage. Formule du manuel PASEC (facteur 1) : V = somme sur les répliques de (estimation de la réplique − estimation avec rwgt0)².</p>
+<p>Rubin : estimation = moyenne des 5 estimations ; variance totale = moyenne des 5 variances d’échantillonnage + (1 + 1/5) × variance entre les 5 estimations.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Le seuil « suffisant » et les niveaux</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Lecture</th>
+<th>Bornes</th>
+<th>Mathématiques</th>
+<th>Bornes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Sous le niveau 1</td>
+<td>≤ 365,01</td>
+<td>Sous le niveau 1</td>
+<td>≤ 433,28</td>
+</tr>
+<tr class="even">
+<td>Niveau 1</td>
+<td>&gt; 365,01 et ≤ 441,69</td>
+<td>Niveau 1</td>
+<td>&gt; 433,28 et ≤ 521,46</td>
+</tr>
+<tr class="odd">
+<td>Niveau 2</td>
+<td>&gt; 441,69 et ≤ 518,37</td>
+<td><strong>Niveau 2 (seuil)</strong></td>
+<td>&gt; 521,46 et ≤ 609,64</td>
+</tr>
+<tr class="even">
+<td><strong>Niveau 3 (seuil)</strong></td>
+<td>&gt; 518,37 et ≤ 595,05</td>
+<td>Niveau 3</td>
+<td>&gt; 609,64</td>
+</tr>
+<tr class="odd">
+<td>Niveau 4</td>
+<td>&gt; 595,05</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>Un élève est au-dessus du seuil si son score est STRICTEMENT supérieur à 518,37 (lecture) ou 521,46 (mathématiques). Convention du manuel d’exploitation PASEC2019 (p. 49-50) : borne inférieure exclue, borne supérieure incluse. Bornes exactes : rapport technique PASEC2019, p. 162-163 ; les textes les arrondissent à 518,4 et 521,5.</p>
+<p>pasec_design() crée pour chaque valeur plausible l’indicatrice d’atteinte du seuil (LECT_SEUIL1 à 5) et le niveau (LECT_NIV1 à 5). Le fichier PASEC2024 ne contient pas de variable de niveau : on la calcule à partir des valeurs plausibles.</p>
+<p>Piège de la fiche A13a : confondre le seuil (518,4 en lecture) avec la moyenne de l’échelle (500).</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 1 · L’échantillon n’est pas la population</h2>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href aria-hidden="true" tabindex="-1"></a>base <span class="sc">|&gt;</span></span>
 <span id="cb1-2"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">group_by</span>(milieu) <span class="sc">|&gt;</span></span>
 <span id="cb1-3"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">summarise</span>(<span class="at">echantillon =</span> dplyr<span class="sc">::</span><span class="fu">n</span>(),</span>
-<span id="cb1-4"><a href aria-hidden="true" tabindex="-1"></a>            <span class="at">population =</span> <span class="fu">sum</span>(rwgt0)) <span class="sc">|&gt;</span></span>
+<span id="cb1-4"><a href aria-hidden="true" tabindex="-1"></a>                   <span class="at">population =</span> <span class="fu">sum</span>(rwgt0)) <span class="sc">|&gt;</span></span>
 <span id="cb1-5"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(dplyr<span class="sc">::</span><span class="fu">across</span>(<span class="sc">-</span>milieu,</span>
-<span id="cb1-6"><a href aria-hidden="true" tabindex="-1"></a>                \(x) <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> x <span class="sc">/</span> <span class="fu">sum</span>(x), <span class="dv">1</span>)))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-6"><a href aria-hidden="true" tabindex="-1"></a>    \(x) <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> x <span class="sc">/</span> <span class="fu">sum</span>(x), <span class="dv">1</span>)))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 3 × 3
   milieu      echantillon population
@@ -1092,57 +1276,519 @@ Atelier régional PASEC2024 · cours 2
 3 Rural              43.3       69.7</code></pre>
 </div>
 </div>
+<aside class="notes">
+<p>Lecture : les élèves ruraux font 43,3 % de l’échantillon, mais 69,7 % de la population représentée ; les urbains, 33,3 % de l’échantillon pour 10,2 % de la population.</p>
+<p>Chaque élève « représente » rwgt0 élèves de son pays : de 6,9 à 191,9 élèves dans le jeu simulé. Un élève rural pèse donc beaucoup plus qu’un élève urbain.</p>
+<p>Phrase à faire dire : « sans poids, on décrit l’échantillon ; avec les poids, on décrit les élèves du pays ».</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
-<h2>2. Pondérer change la moyenne</h2>
+<h2>Étape 1 bis · Pondérer change la moyenne</h2>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">non_pondere =</span> <span class="fu">mean</span>(base<span class="sc">$</span>LECT_PV1),</span>
 <span id="cb3-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">pondere =</span> stats<span class="sc">::</span><span class="fu">weighted.mean</span>(base<span class="sc">$</span>LECT_PV1,</span>
-<span id="cb3-3"><a href aria-hidden="true" tabindex="-1"></a>                          base<span class="sc">$</span>rwgt0))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-3"><a href aria-hidden="true" tabindex="-1"></a>                                 base<span class="sc">$</span>rwgt0))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>non_pondere     pondere 
    506.4316    491.5104 </code></pre>
 </div>
 </div>
-
+<aside class="notes">
+<p>Lecture : la moyenne non pondérée dépasse la moyenne pondérée de 14,9 points (valeur plausible 1).</p>
+<p>Pourquoi ? Les urbains, sur-représentés dans l’échantillon, ont de meilleurs scores : 549,0 points en moyenne pondérée, contre 483,0 pour les ruraux (jeu simulé). Sans poids, ils pèsent trop.</p>
+<p>Piège de la fiche A14 : ne pas présenter cet écart comme une « erreur » de l’enquête. Il reflète des probabilités de sélection inégales, que les poids corrigent.</p>
+<p>Une seule valeur plausible ici pour simplifier ; les vraies estimations utilisent les cinq (étape 3).</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
-<h2>3. Le plan change l’erreur-type</h2>
+<h2>Étape 2 · Déclarer le plan de sondage</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href aria-hidden="true" tabindex="-1"></a>se_naive <span class="ot">&lt;-</span> stats<span class="sc">::</span><span class="fu">sd</span>(base<span class="sc">$</span>LECT_PV1) <span class="sc">/</span></span>
-<span id="cb5-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">sqrt</span>(<span class="fu">nrow</span>(base))</span>
-<span id="cb5-3"><a href aria-hidden="true" tabindex="-1"></a>se_plan  <span class="ot">&lt;-</span> survey<span class="sc">::</span><span class="fu">SE</span>(</span>
-<span id="cb5-4"><a href aria-hidden="true" tabindex="-1"></a>  survey<span class="sc">::</span><span class="fu">svymean</span>(<span class="sc">~</span>LECT_PV1, plan))</span>
-<span id="cb5-5"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">naive =</span> se_naive, <span class="at">plan =</span> se_plan)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href aria-hidden="true" tabindex="-1"></a>plan <span class="ot">&lt;-</span> <span class="fu">pasec_design</span>(base)</span>
+<span id="cb5-2"><a href aria-hidden="true" tabindex="-1"></a>plan</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Call: svrepdesign.default(data = data, weights = stats::as.formula(paste0(&quot;~&quot;, 
+    cfg$poids)), repweights = cfg$rep_motif, type = cfg$rep_type, 
+    combined.weights = TRUE, mse = TRUE)
+JK2 jackknife with 100 replicates and MSE variances.</code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>pasec_design() appelle survey::svrepdesign() avec le poids final rwgt0, les poids de réplication rwgt1 à rwgt100 et le type JK2. Elle ajoute aussi les indicatrices de seuil et les niveaux pour chaque valeur plausible.</p>
+<p>On déclare le plan une fois pour toutes ; toutes les estimations passent ensuite par lui.</p>
+<p>Parcours avancé (A1) : déclarer soi-même le plan avec survey::svrepdesign() et retrouver les mêmes erreurs-types.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 2 bis · Le plan change l’erreur-type</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href aria-hidden="true" tabindex="-1"></a>se_naive <span class="ot">&lt;-</span> stats<span class="sc">::</span><span class="fu">sd</span>(base<span class="sc">$</span>LECT_PV1) <span class="sc">/</span></span>
+<span id="cb7-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">sqrt</span>(<span class="fu">nrow</span>(base))</span>
+<span id="cb7-3"><a href aria-hidden="true" tabindex="-1"></a>se_plan <span class="ot">&lt;-</span> survey<span class="sc">::</span><span class="fu">SE</span>(</span>
+<span id="cb7-4"><a href aria-hidden="true" tabindex="-1"></a>  survey<span class="sc">::</span><span class="fu">svymean</span>(<span class="sc">~</span>LECT_PV1, plan))</span>
+<span id="cb7-5"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">naive =</span> se_naive, <span class="at">plan =</span> se_plan)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   naive     plan 
 1.678468 4.362179 </code></pre>
 </div>
 </div>
-
+<aside class="notes">
+<p>L’erreur-type « naïve » suppose des élèves tirés un par un, au hasard. Or les élèves d’une même école se ressemblent (enseignant, manuels, quartier) : 20 élèves d’une école apportent moins d’information que 20 élèves de 20 écoles.</p>
+<p>Lecture : l’erreur-type réelle est 2,6 fois plus grande. Effet de plan : (4,36 / 1,68)² ≈ 6,8 ; l’échantillon de 3 600 élèves apporte autant d’information qu’environ 533 élèves tirés au hasard.</p>
+<p>Ignorer le plan donne des intervalles trop étroits et des écarts faussement significatifs.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
-<h2>4. Les indicateurs, avec les 5 valeurs plausibles</h2>
+<h2>Étape 2 ter · Les répliques JK2, à la main</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href aria-hidden="true" tabindex="-1"></a>dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(</span>
-<span id="cb7-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">score =</span> <span class="fu">pasec_moyenne</span>(plan, <span class="st">&quot;LECT&quot;</span>),</span>
-<span id="cb7-3"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">seuil_lect =</span> <span class="fu">pasec_seuil</span>(plan, <span class="st">&quot;LECT&quot;</span>),</span>
-<span id="cb7-4"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">seuil_math =</span> <span class="fu">pasec_seuil</span>(plan, <span class="st">&quot;MATHS&quot;</span>),</span>
-<span id="cb7-5"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">.id =</span> <span class="st">&quot;indicateur&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb7-6"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(indicateur, estimation,</span>
-<span id="cb7-7"><a href aria-hidden="true" tabindex="-1"></a>                erreur_type)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href aria-hidden="true" tabindex="-1"></a>theta0 <span class="ot">&lt;-</span> stats<span class="sc">::</span><span class="fu">weighted.mean</span>(base<span class="sc">$</span>LECT_PV1,</span>
+<span id="cb9-2"><a href aria-hidden="true" tabindex="-1"></a>                               base<span class="sc">$</span>rwgt0)</span>
+<span id="cb9-3"><a href aria-hidden="true" tabindex="-1"></a>theta_r <span class="ot">&lt;-</span> purrr<span class="sc">::</span><span class="fu">map_dbl</span>(</span>
+<span id="cb9-4"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">paste0</span>(<span class="st">&quot;rwgt&quot;</span>, <span class="dv">1</span><span class="sc">:</span>PASEC<span class="sc">$</span>n_repliques), \(r)</span>
+<span id="cb9-5"><a href aria-hidden="true" tabindex="-1"></a>    stats<span class="sc">::</span><span class="fu">weighted.mean</span>(base<span class="sc">$</span>LECT_PV1, base[[r]]))</span>
+<span id="cb9-6"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">a_la_main =</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>((theta_r <span class="sc">-</span> theta0)<span class="sc">^</span><span class="dv">2</span>)),</span>
+<span id="cb9-7"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">survey =</span> se_plan)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>a_la_main    survey 
+ 4.362179  4.362179 </code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>On recalcule la moyenne avec chacun des 100 poids de réplication. La variance d’échantillonnage est la somme des carrés des écarts à l’estimation avec rwgt0 : formule du manuel d’exploitation PASEC2019 (JK2, facteur 1).</p>
+<p>Lecture : on retrouve exactement l’erreur-type de survey. Il n’y a pas de magie dans le plan de sondage.</p>
+<p>pasec_jk2() applique cette formule à n’importe quelle statistique (médiane, P90 − P10, part de variance…), sur les 5 valeurs plausibles, puis combine : c’est l’équivalent R des macros Stata du PASEC.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 3 · Cinq valeurs plausibles par élève</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href aria-hidden="true" tabindex="-1"></a>base <span class="sc">|&gt;</span></span>
+<span id="cb11-2"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(ID_ELEVE,</span>
+<span id="cb11-3"><a href aria-hidden="true" tabindex="-1"></a>                dplyr<span class="sc">::</span><span class="fu">all_of</span>(PASEC<span class="sc">$</span>pv<span class="sc">$</span>LECT)) <span class="sc">|&gt;</span></span>
+<span id="cb11-4"><a href aria-hidden="true" tabindex="-1"></a>  utils<span class="sc">::</span><span class="fu">head</span>(<span class="dv">4</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 6
+  ID_ELEVE LECT_PV1 LECT_PV2 LECT_PV3 LECT_PV4 LECT_PV5
+     &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;
+1      101     391.     424.     409.     399.     381.
+2      102     411.     434.     472.     470.     463.
+3      103     382.     348.     393.     334.     319.
+4      104     423.     439.     391.     471.     475.</code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>Chaque élève a passé une partie seulement des items (cahiers tournants) : son score n’est pas connu exactement. Les 5 valeurs plausibles sont 5 tirages dans la distribution de ses scores probables (cours 1).</p>
+<p>Lecture : pour un même élève, les 5 valeurs diffèrent de plusieurs dizaines de points. Une valeur plausible n’est pas le « vrai » score de l’élève ; elle ne sert qu’à estimer des statistiques de population.</p>
+<p>Ne jamais classer ou sélectionner des élèves individuels à partir des valeurs plausibles.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 3 bis · Cinq analyses, une estimation</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href aria-hidden="true" tabindex="-1"></a>estim <span class="ot">&lt;-</span> purrr<span class="sc">::</span><span class="fu">map</span>(PASEC<span class="sc">$</span>pv<span class="sc">$</span>LECT, \(pv)</span>
+<span id="cb13-2"><a href aria-hidden="true" tabindex="-1"></a>  survey<span class="sc">::</span><span class="fu">svymean</span>(stats<span class="sc">::</span><span class="fu">reformulate</span>(pv), plan))</span>
+<span id="cb13-3"><a href aria-hidden="true" tabindex="-1"></a>est <span class="ot">&lt;-</span> <span class="fu">matrix</span>(purrr<span class="sc">::</span><span class="fu">map_dbl</span>(estim, stats<span class="sc">::</span>coef),</span>
+<span id="cb13-4"><a href aria-hidden="true" tabindex="-1"></a>              <span class="at">ncol =</span> <span class="dv">1</span>, <span class="at">dimnames =</span> <span class="fu">list</span>(<span class="cn">NULL</span>, <span class="st">&quot;LECT&quot;</span>))</span>
+<span id="cb13-5"><a href aria-hidden="true" tabindex="-1"></a>var <span class="ot">&lt;-</span> <span class="fu">matrix</span>(purrr<span class="sc">::</span><span class="fu">map_dbl</span>(estim,</span>
+<span id="cb13-6"><a href aria-hidden="true" tabindex="-1"></a>                \(e) survey<span class="sc">::</span><span class="fu">SE</span>(e)<span class="sc">^</span><span class="dv">2</span>), <span class="at">ncol =</span> <span class="dv">1</span>)</span>
+<span id="cb13-7"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_rubin</span>(est, var)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 4
+  terme estimation erreur_type part_imputation
+  &lt;chr&gt;      &lt;dbl&gt;       &lt;dbl&gt;           &lt;dbl&gt;
+1 LECT        492.        4.33          0.0255</code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>Ce que font pasec_moyenne(), pasec_seuil() et pasec_niveaux() « sous le capot » : estimer 5 fois (une par valeur plausible), puis combiner.</p>
+<p>Estimation = moyenne des 5 estimations ; variance totale = moyenne des 5 variances d’échantillonnage + (1 + 1/5) × variance entre les 5 estimations.</p>
+<p>Lecture : score moyen 491,9 (e.-t. 4,33) ; la part de la variance due à la mesure (part_imputation) est de 2,6 %. pasec_moyenne(plan, “LECT”) donne le même résultat : 491,9 (e.-t. 4,33).</p>
+<p>Parcours avancé (A2) : refaire le calcul de Rubin entièrement à la main (variance intra, inter, totale).</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 3 ter · Ce qu’il ne faut pas faire</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href aria-hidden="true" tabindex="-1"></a>plan_faux <span class="ot">&lt;-</span> stats<span class="sc">::</span><span class="fu">update</span>(plan, <span class="at">LECT_MOY =</span></span>
+<span id="cb15-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowMeans</span>(plan<span class="sc">$</span>variables[, PASEC<span class="sc">$</span>pv<span class="sc">$</span>LECT]))</span>
+<span id="cb15-3"><a href aria-hidden="true" tabindex="-1"></a>survey<span class="sc">::</span><span class="fu">svymean</span>(<span class="sc">~</span>LECT_MOY, plan_faux)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>          mean     SE
+LECT_MOY 491.9 4.2457</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">une_pv =</span> stats<span class="sc">::</span><span class="fu">sd</span>(base<span class="sc">$</span>LECT_PV1),</span>
+<span id="cb17-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">moyenne_des_pv =</span></span>
+<span id="cb17-3"><a href aria-hidden="true" tabindex="-1"></a>    stats<span class="sc">::</span><span class="fu">sd</span>(<span class="fu">rowMeans</span>(base[PASEC<span class="sc">$</span>pv<span class="sc">$</span>LECT])))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        une_pv moyenne_des_pv 
+     100.70808       96.26615 </code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>Mauvaise pratique : faire la moyenne des 5 valeurs plausibles de chaque élève, puis analyser cette moyenne.</p>
+<p>Lecture : la moyenne est proche, mais l’erreur-type est sous-estimée (l’incertitude de mesure disparaît) et la dispersion est écrasée : l’écart-type tombe de 100,7 à 96,3 points. Les percentiles, l’écart P90 − P10 et le % au-dessus du seuil sont alors faux.</p>
+<p>Autre mauvaise pratique : publier un chiffre calculé avec la seule PV1. L’estimation est acceptable, mais l’incertitude de mesure est ignorée.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 4 · Les indicateurs de résultats</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href aria-hidden="true" tabindex="-1"></a>dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(</span>
+<span id="cb19-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">score_lect =</span> <span class="fu">pasec_moyenne</span>(plan, <span class="st">&quot;LECT&quot;</span>),</span>
+<span id="cb19-3"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">score_maths =</span> <span class="fu">pasec_moyenne</span>(plan, <span class="st">&quot;MATHS&quot;</span>),</span>
+<span id="cb19-4"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">seuil_lect =</span> <span class="fu">pasec_seuil</span>(plan, <span class="st">&quot;LECT&quot;</span>),</span>
+<span id="cb19-5"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">seuil_maths =</span> <span class="fu">pasec_seuil</span>(plan, <span class="st">&quot;MATHS&quot;</span>),</span>
+<span id="cb19-6"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">.id =</span> <span class="st">&quot;indicateur&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb19-7"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(indicateur, estimation, erreur_type,</span>
+<span id="cb19-8"><a href aria-hidden="true" tabindex="-1"></a>                ic_bas, ic_haut)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 5
+  indicateur  estimation erreur_type ic_bas ic_haut
+  &lt;chr&gt;            &lt;dbl&gt;       &lt;dbl&gt;  &lt;dbl&gt;   &lt;dbl&gt;
+1 score_lect       492.         4.33  483.    500. 
+2 score_maths      460.         3.86  452.    467. 
+3 seuil_lect        39.0        2.06   35.0    43.0
+4 seuil_maths       26.0        1.51   23.0    29.0</code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>Chaque indicateur est calculé avec le poids final, les 100 répliques JK2 et les 5 valeurs plausibles. ic_bas et ic_haut : intervalle de confiance à 95 % (estimation ± 1,96 erreur-type).</p>
+<p>Lecture : 39,0 % des élèves sont au-dessus du seuil en lecture (IC à 95 % : 35,0 à 43,0 %), 26,0 % en mathématiques. Les % au-dessus du seuil sont déjà multipliés par 100.</p>
+<p>Pour un décideur, le % au-dessus du seuil est souvent plus parlant que le score moyen (« environ 4 élèves sur 10 »).</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 4 bis · La répartition par niveau</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_niveaux</span>(plan, <span class="st">&quot;LECT&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb21-2"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(terme, estimation, erreur_type)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 3
+  terme            estimation erreur_type
+  &lt;chr&gt;                 &lt;dbl&gt;       &lt;dbl&gt;
+1 Sous le niveau 1       9.74        1.08
+2 Niveau 1              20.0         1.09
+3 Niveau 2              31.3         1.10
+4 Niveau 3              25.0         1.24
+5 Niveau 4              14.0         1.09</code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>Lecture : 9,7 % des élèves sont sous le niveau 1 en lecture ; les niveaux 3 et 4 réunis (39,0 %) correspondent aux élèves au-dessus du seuil. En mathématiques (4 niveaux), 39,4 % sont sous le niveau 1.</p>
+<p>La répartition aide à cibler : un pays peut avoir le même % au seuil qu’un autre, avec beaucoup plus d’élèves sous le niveau 1.</p>
+<p>Pour décrire un niveau dans la note, reprendre la description officielle du rapport international (chapitre 3), pas une formule inventée.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 4 ter · Désagréger : par pays, par sexe</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_moyenne</span>(plan, <span class="st">&quot;LECT&quot;</span>, <span class="at">par =</span> <span class="st">&quot;PAYS&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb23-2"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(terme, estimation, erreur_type)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 3 × 3
-  indicateur estimation erreur_type
-  &lt;chr&gt;           &lt;dbl&gt;       &lt;dbl&gt;
-1 score           492.         4.33
-2 seuil_lect       39.0        2.05
-3 seuil_math       26.0        1.51</code></pre>
+  terme  estimation erreur_type
+  &lt;chr&gt;       &lt;dbl&gt;       &lt;dbl&gt;
+1 Pays A       493.        6.78
+2 Pays B       522.        5.11
+3 Pays C       463.        6.44</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_moyenne</span>(plan, <span class="st">&quot;LECT&quot;</span>, <span class="at">par =</span> <span class="st">&quot;fille&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb25-2"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(terme, estimation, erreur_type)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 3
+  terme estimation erreur_type
+  &lt;chr&gt;      &lt;dbl&gt;       &lt;dbl&gt;
+1 0           485.        4.62
+2 1           498.        4.79</code></pre>
 </div>
 </div>
+<aside class="notes">
+<p>L’argument par = désagrège : par pays, par sexe (fille : 0 = garçon, 1 = fille), par milieu…</p>
+<p>Attention : désagréger n’est pas comparer. Dire que deux groupes diffèrent demande l’erreur-type de leur écart : pasec_ecart() pour deux groupes d’un même pays (TP 3), formule des échantillons indépendants pour deux pays (TP 7). Pas de classement des pays sans test.</p>
+<p>Les erreurs-types par pays sont plus grandes que pour l’ensemble : chaque pays ne compte que 60 écoles dans le jeu simulé.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
-<h2>À vous (2 h 15, dont le défi)</h2>
+<h2>Étape 5 · La dispersion des scores</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_dispersion</span>(base, <span class="st">&quot;LECT&quot;</span>, <span class="at">par =</span> <span class="st">&quot;PAYS&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb27-2"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(<span class="fu">grepl</span>(<span class="st">&quot;ecart_type|P90 - P10&quot;</span>,</span>
+<span id="cb27-3"><a href aria-hidden="true" tabindex="-1"></a>                      terme)) <span class="sc">|&gt;</span></span>
+<span id="cb27-4"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(terme, estimation, erreur_type)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 × 3
+  terme               estimation erreur_type
+  &lt;chr&gt;                    &lt;dbl&gt;       &lt;dbl&gt;
+1 Pays A : ecart_type       94.5        3.12
+2 Pays A : P90 - P10       240.        11.5 
+3 Pays B : ecart_type       92.1        2.04
+4 Pays B : P90 - P10       235.         9.81
+5 Pays C : ecart_type       93.0        3.98
+6 Pays C : P90 - P10       241.        12.5 </code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>Deux pays de même moyenne peuvent être très inégaux. L’écart P90 − P10 mesure l’étendue entre les 10 % d’élèves les plus faibles et les 10 % les plus forts : c’est un indicateur d’équité du rapport international PASEC2019 (p. 41 et 65).</p>
+<p>pasec_dispersion() passe par pasec_jk2() : répliques JK2 et 5 valeurs plausibles. Les erreurs-types des percentiles sont approximatives : le manuel PASEC signale que le jackknife n’est pas valable pour les percentiles (manuel d’exploitation PASEC2019, p. 25).</p>
+<p>Repère publié (rapport PASEC2024, graphiques 3.5 et 3.6) : étendue P90 − P10 en lecture de 198,6 points au Sénégal, 236,7 au Bénin et 275,5 en Côte d’Ivoire (R/references_pasec2024.R).</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Le défi de réplication (binômes, 1 h)</h2>
+<ul>
+<li><strong>Objectif</strong> : retrouver 6 chiffres publiés pour votre pays : score moyen et erreur-type en lecture et en mathématiques, % au-dessus du seuil dans les deux domaines.</li>
+<li><strong>Tolérance</strong> : 0,1 point ; 1 point pour une valeur lue sur un graphique du rapport.</li>
+<li><strong>Code</strong> : un plan pour votre pays, puis le contrôle automatique.
+<ul>
+<li><code>plan_pays &lt;- pasec_design(dplyr::filter(base, PAYS == &quot;…&quot;))</code></li>
+<li><code>pasec_verifier_defi(plan_pays, &quot;Sénégal&quot;)</code></li>
+</ul></li>
+<li><strong>En cas d’écart</strong>, vérifier dans l’ordre : poids, répliques, 5 valeurs plausibles, population (filtres), codes manquants.</li>
+</ul>
+<aside class="notes">
+<p>Le défi ne se fait qu’avec les vraies données : sur le jeu simulé, aucun chiffre publié ne peut être retrouvé. Le corrigé remplace le défi par un tableau de validation sur le jeu simulé (section 5 du script). Le nom exact du pays dans la variable PAYS est à vérifier sur le fichier réel.</p>
+<p>Valeurs de référence : R/references_pasec2024.R, d’après le rapport international PASEC2024 sur le primaire (tableaux 3.4 et 3.5 ; % au-dessus du seuil : texte des sections 3.2.2.2 et 3.2.2.3, ou graphiques 3.1 et 3.2). Exemple, Sénégal : lecture 543,8 (e.-t. 3,4), mathématiques 540,1 (e.-t. 3,8) ; 62,5 % au-dessus du seuil en lecture, 59,6 % en mathématiques.</p>
+<p>pasec_verifier_defi() renvoie, pour chaque indicateur, la valeur officielle, la valeur calculée, la tolérance, l’écart et retrouve (TRUE/FALSE).</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Écrire les résultats dans la note (section 3)</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Plutôt que…</th>
+<th>Écrire…</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>« Le score moyen est de 491,90 (e.-t. 4,33). »</td>
+<td>« Le score moyen en lecture est d’environ 492 points. » (e.-t. en annexe)</td>
+</tr>
+<tr class="even">
+<td>« 39,0 % des élèves ont le niveau 3. »</td>
+<td>« Environ 4 élèves sur 10 dépassent le seuil “suffisant” en lecture (niveaux 3 et 4). »</td>
+</tr>
+<tr class="odd">
+<td>« La moyenne non pondérée est fausse. »</td>
+<td>« Sans pondération, le score serait surestimé, car les écoles urbaines sont sur-représentées dans l’échantillon. »</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>Exemples calculés sur le jeu simulé (Données simulées de l’atelier : ce ne sont pas des résultats PASEC.) : avec les vraies données, adapter les chiffres.</p>
+<p>Règles : un chiffre clé arrondi et ce qu’il signifie ; le seuil nommé (« seuil suffisant » : 518,4 en lecture, 521,5 en mathématiques) ; les erreurs-types et intervalles de confiance dans l’annexe technique ou dans le tableau.</p>
+<p>Critère de la fiche A14 : le paragraphe se comprend sans connaître les valeurs plausibles ni les répliques.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Erreurs fréquentes</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Message ou symptôme</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>&#39;x&#39; and &#39;w&#39; must have the same length</code></td>
+<td>Nom du poids mal écrit (<code>base$rwgt</code>)</td>
+<td><code>base$rwgt0</code></td>
+</tr>
+<tr class="even">
+<td><code>object &#39;MATH_SEUIL&#39; not found</code></td>
+<td>Domaine mal écrit (<code>&quot;MATH&quot;</code>)</td>
+<td><code>&quot;LECT&quot;</code> ou <code>&quot;MATHS&quot;</code></td>
+</tr>
+<tr class="odd">
+<td><code>unexpected end of input</code> après <code>score ~</code></td>
+<td>Domaine inconnu (<code>&quot;LECTURE&quot;</code>)</td>
+<td><code>&quot;LECT&quot;</code> ou <code>&quot;MATHS&quot;</code></td>
+</tr>
+<tr class="even">
+<td><code>Aucun poids de réplication ne correspond à…</code></td>
+<td>Colonnes <code>rwgt1</code> à <code>rwgt100</code> supprimées</td>
+<td>Garder tous les poids de réplication</td>
+</tr>
+<tr class="odd">
+<td>Erreur-type environ 2,6 fois trop petite</td>
+<td>Formule d’un tirage aléatoire simple</td>
+<td><code>pasec_design()</code> et les répliques</td>
+</tr>
+<tr class="even">
+<td>% au seuil un peu trop élevé</td>
+<td><code>&gt;=</code> au lieu de <code>&gt;</code></td>
+<td>Score strictement supérieur au seuil</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>Messages d’un R en anglais ; dans un R en français, « object … not found » devient « objet … introuvable ».</p>
+<p>Erreurs fréquentes du cahier de TP : faire la moyenne des 5 valeurs plausibles de chaque élève avant l’analyse ; publier un chiffre sans son erreur-type, ou calculé avec la seule PV1 ; compter au-dessus du seuil un élève qui a exactement le score du seuil.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>À vous (2 h 30, dont le défi)</h2>
 <table class="caption-top">
 <colgroup>
 <col style="width: 50%">
@@ -1157,25 +1803,50 @@ Atelier régional PASEC2024 · cours 2
 <tbody>
 <tr class="odd">
 <td>Essentiel</td>
-<td>Complétez les ___ de <code>tp/02_descriptifs/essentiel/02_descriptifs.R</code></td>
+<td>Complétez les <code>___</code> de <code>tp/02_descriptifs/essentiel/02_descriptifs.R</code></td>
 </tr>
 <tr class="even">
 <td>Avancé</td>
-<td><code>survey::svrepdesign()</code> et règles de Rubin à la main ; effet de plan</td>
+<td><code>tp/02_descriptifs/avance</code> : plan avec <code>survey::svrepdesign()</code> ; Rubin à la main ; effet de plan ; P10 et P90 avec les 5 valeurs plausibles ; P90 − P10 avec <code>pasec_jk2()</code> ; tableau du défi</td>
 </tr>
 <tr class="odd">
 <td>Défi (binômes)</td>
-<td>6 chiffres officiels de votre pays : <code>pasec_verifier_defi()</code></td>
+<td>6 chiffres publiés de votre pays : <code>pasec_verifier_defi()</code></td>
+</tr>
+<tr class="even">
+<td>Pour la note</td>
+<td>Tableau des indicateurs (TP 6, export Word) et trois phrases pour la section 3</td>
 </tr>
 </tbody>
 </table>
-
+<aside class="notes">
+<p>Questions du cahier de TP, à reprendre en fin de séance :</p>
+<ol type="1">
+<li><p>Pourquoi la moyenne non pondérée est-elle plus élevée que la moyenne pondérée ? Les urbains, meilleurs en moyenne, sont sur-représentés dans l’échantillon.</p></li>
+<li><p>Pourquoi l’erreur-type avec le plan est-elle environ 2,6 fois plus grande que l’erreur-type naïve ? Les élèves sont tirés par écoles et se ressemblent au sein d’une école (effet de grappe).</p></li>
+<li><p>Deux pays ont la même moyenne : que dit en plus l’écart P90 − P10 ? L’étendue des niveaux entre les élèves les plus faibles et les plus forts, donc l’équité.</p></li>
+</ol>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
-<h2>Vérifiez</h2>
+<h2>Vérifiez vos résultats</h2>
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top">
+<colgroup>
+<col style="width: 48%">
+<col style="width: 51%">
+</colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Résultat</th>
@@ -1184,25 +1855,63 @@ Atelier régional PASEC2024 · cours 2
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">Score moyen pondéré (PV1)</td>
-<td style="text-align: right;">491,5</td>
+<td style="text-align: left;">Élèves ruraux : échantillon / population</td>
+<td style="text-align: right;">43,3 % / 69,7 %</td>
 </tr>
 <tr class="even">
+<td style="text-align: left;">Score moyen en lecture (PV1) : non pondéré / pondéré</td>
+<td style="text-align: right;">506,4 / 491,5</td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;">Erreur-type naïve / avec le plan (PV1)</td>
 <td style="text-align: right;">1,68 / 4,36</td>
 </tr>
+<tr class="even">
+<td style="text-align: left;">Score moyen en lecture (5 PV, e.-t.)</td>
+<td style="text-align: right;">491,9 (4,3)</td>
+</tr>
 <tr class="odd">
-<td style="text-align: left;">Score moyen en lecture (5 PV)</td>
-<td style="text-align: right;">491,9 (e.-t. 4,3)</td>
+<td style="text-align: left;">% au-dessus du seuil : lecture (e.-t.) / mathématiques</td>
+<td style="text-align: right;">39,0 % (2,1) / 26,0 %</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">% au-dessus du seuil en lecture</td>
-<td style="text-align: right;">39,0 % (e.-t. 2,1)</td>
+<td style="text-align: left;">% sous le niveau 1 en lecture</td>
+<td style="text-align: right;">9,7 %</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Lecture : écart-type / écart P90 − P10 (points)</td>
+<td style="text-align: right;">Pays A : 94 / 240 ; Pays B : 92 / 235 ; Pays C : 93 / 241</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
+<aside class="notes">
+<p>Valeurs calculées par le code sur le jeu simulé, avec les mêmes calculs que le cahier de TP (Données simulées de l’atelier : ce ne sont pas des résultats PASEC.). Un écart de quelques dixièmes vient de l’arrondi ; un écart de plusieurs points signale une erreur : poids oublié, valeurs plausibles mal combinées, filtre de population.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>À retenir</h2>
+<div class="retenir">
+<ol type="1">
+<li><strong>Toujours pondérer</strong> (<code>rwgt0</code>) : sans poids, on décrit l’échantillon, pas les élèves du pays.</li>
+<li><strong>Toujours les répliques JK2</strong> pour l’erreur-type : les élèves sont tirés par écoles.</li>
+<li><strong>Jamais une seule valeur plausible, jamais leur moyenne</strong> : on estime 5 fois et on combine.</li>
+<li><strong>Au-dessus du seuil = score strictement supérieur</strong> à 518,37 (lecture) ou 521,46 (mathématiques).</li>
+<li><strong>Une estimation sans erreur-type n’est pas publiable.</strong></li>
+</ol>
+</div>
+<p><strong>Suite</strong> : TP 3, indice socio-économique et inégalités (mardi 26, 14 h 00 ; mercredi 27).</p>
 
 </section>
     </div>

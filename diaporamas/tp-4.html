@@ -1053,7 +1053,7 @@ margin-right: 0; }
 
 <section class="quarto-title-block center">
   <h1 class="title">TP 4 · Facteurs associés : régressions avec valeurs plausibles</h1>
-  <p class="subtitle">Démonstration · mercredi 27 janvier 2027, 15 h 15 (A23)</p>
+  <p class="subtitle">Démonstration · mercredi 27 janvier 2027, 15 h 15 – 17 h 15, et jeudi 28, 8 h 30 – 9 h 30 (A23)</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -1067,51 +1067,611 @@ Atelier régional PASEC2024 · cours 2
 <section class="slide level2">
 <h2>Ce que vous allez faire</h2>
 <ul>
-<li>Estimer l’<strong>écart brut</strong> associé au facteur de votre question.</li>
-<li>Estimer l’écart <strong>à caractéristiques égales</strong> (régression pondérée, 5 valeurs plausibles).</li>
-<li>Lire les coefficients <strong>sans conclusion causale</strong>.</li>
-<li>(Avancé) Régression logistique et modèle multiniveau.</li>
+<li>Mesurer l’<strong>écart brut</strong> associé au facteur de votre question, puis l’écart <strong>à caractéristiques égales</strong>.</li>
+<li>Estimer une <strong>régression linéaire pondérée</strong> sur les 5 valeurs plausibles : modèle « élève », puis « + école ».</li>
+<li>Estimer une <strong>régression logistique</strong> : la « chance » d’atteindre le seuil.</li>
+<li>Mesurer la <strong>part de la variance des scores située entre les écoles</strong>, brute puis après contrôles.</li>
+<li><strong>Interpréter sans conclusion causale</strong> ; (avancé) modèle multiniveau avec WeMix.</li>
 </ul>
-
+<aside class="notes">
+<p>Fiche de consigne A23, section 4 de la note de politique (facteurs explicatifs). Durée : 3 h en salle (1 h de présentation, 2 h de pratique), puis 1 h de travail personnel. Production attendue : l’écart brut et l’écart ajusté du facteur de votre question ; un tableau de régression à deux modèles (brut et contrôlé) ; 3 phrases « on peut dire » et 3 phrases « on ne peut pas dire », relues par un pair. Scripts : tp-r/tp/04_modeles (essentiel, avancé, corrigé). Chaque participant arrive avec le facteur de sa question et 4 à 6 variables de contrôle (sexe, âge, indice socio-économique, milieu, pays si plusieurs). Tous les chiffres de ce diaporama viennent du jeu simulé (Pays A, B, C) : ce ne sont pas des résultats PASEC.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
-<h2>1. L’écart brut</h2>
+<h2>Où l’on en est</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Fichier ou objet</th>
+<th>Contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Entrée</td>
+<td><code>data/base_analytique_ses.rds</code> (TP 3)</td>
+<td>Base d’analyse et indices : <code>ses</code>, <code>quintile_ses</code>, <code>SES</code>, <code>SES_Q1</code> à <code>SES_Q5</code>, <code>SES_ecole</code></td>
+</tr>
+<tr class="even">
+<td>Entrée</td>
+<td><code>plan &lt;- pasec_design(base)</code></td>
+<td>Poids final <code>rwgt0</code>, 100 répliques JK2, indicateurs de seuil par valeur plausible</td>
+</tr>
+<tr class="odd">
+<td>Outils</td>
+<td><code>R/pasec_fonctions.R</code></td>
+<td><code>pasec_ecart()</code>, <code>pasec_pv()</code>, <code>pasec_tableau()</code>, <code>pasec_decomposition_variance()</code></td>
+</tr>
+<tr class="even">
+<td>Sortie</td>
+<td><code>m1</code>, <code>m2</code>, <code>res_logit</code></td>
+<td>Repris au TP 6 (tableau Word) et dans la section 4 de la note</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>Si data/base_analytique_ses.rds manque, le script relance le corrigé du TP 3, qui le crée. Deux indices à ne pas confondre (R distingue majuscules et minuscules) : <code>ses</code> est l’indice construit au TP 3 (ACP des possessions, moyenne 0 et écart-type 1, pondérés) ; <code>SES</code> est l’indice socio-économique officiel du fichier PASEC2024. Le corrigé utilise <code>ses</code> dans les régressions et <code>SES</code> dans la décomposition de la variance, comme le tableau 4.2 du rapport. Dans la note, préférez l’indice officiel.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Écart brut, écart à caractéristiques égales</h2>
+<ul>
+<li><strong>Écart brut</strong> : différence de score moyen entre deux groupes (élèves qui ont souvent faim, et les autres).</li>
+<li>Ces groupes diffèrent aussi par le <strong>niveau de vie</strong>, le <strong>milieu</strong>, le <strong>sexe</strong>…</li>
+<li>La régression compare des élèves <strong>semblables sur les variables du modèle</strong> : c’est l’écart « à caractéristiques égales ».</li>
+<li>Si l’écart se réduit, une partie de l’écart brut est <strong>associée</strong> aux variables ajoutées.</li>
+<li>Même ajusté, l’écart reste une <strong>association</strong> : variables omises, causalité inverse, données d’une seule année.</li>
+</ul>
+<aside class="notes">
+<p>Règle PASEC : une régression, ce sont 5 régressions pondérées (une par valeur plausible), chacune refaite avec les 100 poids répliqués JK2 pour l’erreur-type ; les 5 résultats sont combinés par les règles de Rubin. pasec_ecart() fait tout cela : survey::svyglm() dans pasec_pv(), puis pasec_tableau(). Le rapport PASEC2024 procède de même : écarts bruts, puis « sous contrôle » d’autres variables (par exemple urbain - rural, tableau 4.5). Piège de la fiche A23 : ne pas ajouter de contrôles qui sont eux-mêmes des conséquences du facteur étudié (ils absorbent une partie de l’écart qu’on veut mesurer).</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Lire un coefficient</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Type de variable</th>
+<th>Exemple</th>
+<th>Le coefficient se lit comme…</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Binaire (0/1)</td>
+<td><code>faim_souvent</code></td>
+<td>l’écart de score entre les élèves codés 1 et les élèves codés 0, à autres variables égales</td>
+</tr>
+<tr class="even">
+<td>Catégorielle</td>
+<td><code>milieu</code> (référence : Urbain)</td>
+<td>l’écart avec la <strong>modalité de référence</strong>, la première du facteur</td>
+</tr>
+<tr class="odd">
+<td>Continue standardisée</td>
+<td><code>ses</code> (moyenne 0, écart-type 1)</td>
+<td>l’écart associé à <strong>un écart-type</strong> d’indice en plus</td>
+</tr>
+<tr class="even">
+<td>Pays</td>
+<td><code>PAYS</code> (référence : Pays A)</td>
+<td>un contrôle : les écarts se lisent <strong>à l’intérieur</strong> des pays</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>Les coefficients d’une régression linéaire se lisent en points de l’échelle PASEC. Pour juger de leur importance : un niveau de compétence couvre environ 77 points en lecture (518,37 - 441,69 = 76,68). La constante est le score prédit pour le profil de référence (toutes les variables à 0 ou à leur modalité de référence) : elle sert rarement dans une note. Un coefficient non significatif ne prouve pas l’absence de lien : l’échantillon peut être trop petit pour le détecter.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 1 · L’écart brut</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_ecart</span>(plan, <span class="st">&quot;LECT&quot;</span>, <span class="st">&quot;faim_souvent&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb1-2"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(terme, estimation,</span>
-<span id="cb1-3"><a href aria-hidden="true" tabindex="-1"></a>                ic_bas, ic_haut)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href aria-hidden="true" tabindex="-1"></a>brut <span class="ot">&lt;-</span> <span class="fu">pasec_ecart</span>(plan, <span class="st">&quot;LECT&quot;</span>, <span class="st">&quot;faim_souvent&quot;</span>)</span>
+<span id="cb1-2"><a href aria-hidden="true" tabindex="-1"></a>brut <span class="sc">|&gt;</span></span>
+<span id="cb1-3"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(terme, estimation,</span>
+<span id="cb1-4"><a href aria-hidden="true" tabindex="-1"></a>                erreur_type, ic_bas, ic_haut)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 2 × 4
-  terme        estimation ic_bas ic_haut
-  &lt;chr&gt;             &lt;dbl&gt;  &lt;dbl&gt;   &lt;dbl&gt;
-1 (Intercept)       505.   497.    514. 
-2 faim_souvent      -41.5  -48.4   -34.5</code></pre>
+<pre><code># A tibble: 2 × 5
+  terme        estimation erreur_type ic_bas ic_haut
+  &lt;chr&gt;             &lt;dbl&gt;       &lt;dbl&gt;  &lt;dbl&gt;   &lt;dbl&gt;
+1 (Intercept)       505.         4.49  497.    514. 
+2 faim_souvent      -41.5        3.54  -48.4   -34.5</code></pre>
 </div>
 </div>
+<aside class="notes">
+<p>À montrer : la ligne faim_souvent. La constante (Intercept) est le score moyen des élèves qui n’ont pas souvent faim ; le coefficient est l’écart entre les deux groupes. Lecture : -41,5 points, intervalle de confiance à 95 % de -48,4 à -34,5 : il exclut zéro, l’écart est significatif. Phrase type : « Les élèves qui déclarent avoir souvent faim en classe obtiennent en moyenne 41 points de moins en lecture que les autres. » C’est un écart brut : il ne dit rien de ses raisons. Données simulées.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
-<h2>2. À caractéristiques égales</h2>
+<h2>Étape 2 · À caractéristiques égales</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_ecart</span>(plan, <span class="st">&quot;LECT&quot;</span>, <span class="st">&quot;faim_souvent&quot;</span>,</span>
-<span id="cb3-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">controles =</span> <span class="fu">c</span>(<span class="st">&quot;ses&quot;</span>, <span class="st">&quot;milieu&quot;</span>, <span class="st">&quot;fille&quot;</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb3-3"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(terme, estimation,</span>
-<span id="cb3-4"><a href aria-hidden="true" tabindex="-1"></a>                ic_bas, ic_haut)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href aria-hidden="true" tabindex="-1"></a>ajuste <span class="ot">&lt;-</span> <span class="fu">pasec_ecart</span>(plan, <span class="st">&quot;LECT&quot;</span>,</span>
+<span id="cb3-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;faim_souvent&quot;</span>,</span>
+<span id="cb3-3"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">controles =</span> <span class="fu">c</span>(<span class="st">&quot;ses&quot;</span>, <span class="st">&quot;milieu&quot;</span>, <span class="st">&quot;fille&quot;</span>))</span>
+<span id="cb3-4"><a href aria-hidden="true" tabindex="-1"></a>ajuste <span class="sc">|&gt;</span></span>
+<span id="cb3-5"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(terme <span class="sc">==</span> <span class="st">&quot;faim_souvent&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb3-6"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(terme, estimation,</span>
+<span id="cb3-7"><a href aria-hidden="true" tabindex="-1"></a>                erreur_type, ic_bas, ic_haut)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 6 × 4
-  terme             estimation ic_bas ic_haut
-  &lt;chr&gt;                  &lt;dbl&gt;  &lt;dbl&gt;   &lt;dbl&gt;
-1 (Intercept)            528.  518.    538.  
-2 faim_souvent           -17.0 -25.1    -8.87
-3 ses                     30.1  25.3    34.8 
-4 milieuSemi-urbain      -39.9 -56.9   -22.8 
-5 milieuRural            -40.4 -55.0   -25.8 
-6 fille                   11.8   3.74   19.8 </code></pre>
+<pre><code># A tibble: 1 × 5
+  terme        estimation erreur_type ic_bas ic_haut
+  &lt;chr&gt;             &lt;dbl&gt;       &lt;dbl&gt;  &lt;dbl&gt;   &lt;dbl&gt;
+1 faim_souvent      -17.0        4.13  -25.1   -8.87</code></pre>
 </div>
 </div>
-
+<aside class="notes">
+<p>L’écart passe de -41,5 à -17,0 points une fois le niveau de vie, le milieu et le sexe pris en compte : les élèves qui ont souvent faim sont aussi plus souvent pauvres et ruraux. L’écart reste significatif (IC de -25,1 à -8,9), mais c’est une association. Phrase type : « À niveau de vie, milieu et sexe comparables, les élèves qui déclarent avoir souvent faim obtiennent en moyenne 17 points de moins en lecture. » Avec votre question : remplacez faim_souvent par votre facteur et choisissez 4 à 6 contrôles.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
-<h2>3. Lire un coefficient</h2>
+<h2>Étape 3 · Brut, contrôlé et part absorbée</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href aria-hidden="true" tabindex="-1"></a>bc <span class="ot">&lt;-</span> <span class="fu">pasec_ecart_brut_controle</span>(plan, <span class="st">&quot;LECT&quot;</span>,</span>
+<span id="cb5-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;faim_souvent&quot;</span>,</span>
+<span id="cb5-3"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">controles =</span> <span class="fu">c</span>(<span class="st">&quot;ses&quot;</span>, <span class="st">&quot;milieu&quot;</span>, <span class="st">&quot;fille&quot;</span>))</span>
+<span id="cb5-4"><a href aria-hidden="true" tabindex="-1"></a>bc <span class="sc">|&gt;</span></span>
+<span id="cb5-5"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(estimation_brut,</span>
+<span id="cb5-6"><a href aria-hidden="true" tabindex="-1"></a>    estimation_controle, part_absorbee_pct)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 3
+  estimation_brut estimation_controle part_absorbee_pct
+            &lt;dbl&gt;               &lt;dbl&gt;             &lt;dbl&gt;
+1           -41.5               -17.0              59.1</code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>pasec_ecart_brut_controle() (vue au TP 3) donne les deux écarts côte à côte et la part de l’écart brut « absorbée » par les contrôles : (brut - contrôlé) / brut, comme la note du tableau 4.13 du rapport PASEC2024. Elle n’est calculée que si l’écart brut est significatif. Lecture : 59 % de l’écart brut est associé au niveau de vie, au milieu et au sexe. Ne pas écrire « expliqué par » : la part absorbée est une association, et elle dépend de la liste des contrôles.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 4 · Modèle 1 : l’élève et sa famille</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href aria-hidden="true" tabindex="-1"></a>m1 <span class="ot">&lt;-</span> <span class="fu">pasec_ecart</span>(plan, <span class="st">&quot;LECT&quot;</span>,</span>
+<span id="cb7-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">groupe    =</span> <span class="st">&quot;fille&quot;</span>,</span>
+<span id="cb7-3"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">controles =</span> <span class="fu">c</span>(<span class="st">&quot;age&quot;</span>, <span class="st">&quot;ses&quot;</span>, <span class="st">&quot;prescolaire&quot;</span>,</span>
+<span id="cb7-4"><a href aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;redouble&quot;</span>, <span class="st">&quot;francais_souvent&quot;</span>,</span>
+<span id="cb7-5"><a href aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;faim_souvent&quot;</span>, <span class="st">&quot;PAYS&quot;</span>))</span>
+<span id="cb7-6"><a href aria-hidden="true" tabindex="-1"></a>m1 <span class="sc">|&gt;</span></span>
+<span id="cb7-7"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(terme <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;fille&quot;</span>, <span class="st">&quot;ses&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb7-8"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(terme, estimation, erreur_type)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 3
+  terme estimation erreur_type
+  &lt;chr&gt;      &lt;dbl&gt;       &lt;dbl&gt;
+1 fille       11.1        4.06
+2 ses         24.7        2.72</code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>Partie 1 du script. Le « groupe » est fille ; tous les autres termes sont des contrôles, mais chaque coefficient se lit de la même façon, à autres variables égales. À montrer : fille, 11,1 points (à caractéristiques égales, les filles ont en moyenne un score plus élevé en lecture) ; ses, 24,7 points pour un écart-type d’indice en plus. PAYS est dans le modèle : les écarts se lisent à l’intérieur des pays. Sans lui, une partie des écarts entre élèves serait un écart entre pays. Essentiel : le ___ de M1 est “PAYS”.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 5 · Modèle 2 : + la classe et l’école</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href aria-hidden="true" tabindex="-1"></a>m2 <span class="ot">&lt;-</span> <span class="fu">pasec_ecart</span>(plan, <span class="st">&quot;LECT&quot;</span>,</span>
+<span id="cb9-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">groupe    =</span> <span class="st">&quot;fille&quot;</span>,</span>
+<span id="cb9-3"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">controles =</span> <span class="fu">c</span>(<span class="st">&quot;age&quot;</span>, <span class="st">&quot;ses&quot;</span>, <span class="st">&quot;prescolaire&quot;</span>,</span>
+<span id="cb9-4"><a href aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;redouble&quot;</span>, <span class="st">&quot;francais_souvent&quot;</span>,</span>
+<span id="cb9-5"><a href aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;faim_souvent&quot;</span>, <span class="st">&quot;livre_lecture&quot;</span>, <span class="st">&quot;milieu&quot;</span>,</span>
+<span id="cb9-6"><a href aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;statut_ecole&quot;</span>, <span class="st">&quot;ens_anciennete&quot;</span>,</span>
+<span id="cb9-7"><a href aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;taille_classe&quot;</span>, <span class="st">&quot;cantine&quot;</span>, <span class="st">&quot;PAYS&quot;</span>))</span>
+<span id="cb9-8"><a href aria-hidden="true" tabindex="-1"></a>m2 <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">filter</span>(terme <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;milieuRural&quot;</span>,</span>
+<span id="cb9-9"><a href aria-hidden="true" tabindex="-1"></a>                                 <span class="st">&quot;cantine&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb9-10"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(terme, estimation, erreur_type)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 3
+  terme       estimation erreur_type
+  &lt;chr&gt;            &lt;dbl&gt;       &lt;dbl&gt;
+1 milieuRural     -33.0        15.8 
+2 cantine          -2.15        8.03</code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>On ajoute la classe et l’école : livre de lecture, milieu, statut de l’école, ancienneté de l’enseignant, taille de la classe, cantine. milieuRural : -33,0 points par rapport à l’urbain, avec une erreur-type large (15,8) : la taille de la classe est fortement liée au milieu dans le jeu simulé, et des variables corrélées se partagent l’information. cantine : coefficient faible et non significatif. Ne pas conclure que la cantine « ne sert à rien » : dans le jeu simulé, les ressources sont tirées au hasard, et une association non détectée n’est pas une absence d’effet.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 6 · Comparer les deux modèles</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href aria-hidden="true" tabindex="-1"></a>dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(</span>
+<span id="cb11-2"><a href aria-hidden="true" tabindex="-1"></a>  m1 <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">modele =</span> <span class="st">&quot;M1 élève&quot;</span>),</span>
+<span id="cb11-3"><a href aria-hidden="true" tabindex="-1"></a>  m2 <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">modele =</span> <span class="st">&quot;M2 + école&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb11-4"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(terme <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;ses&quot;</span>,</span>
+<span id="cb11-5"><a href aria-hidden="true" tabindex="-1"></a>                             <span class="st">&quot;faim_souvent&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb11-6"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(modele, terme, estimation,</span>
+<span id="cb11-7"><a href aria-hidden="true" tabindex="-1"></a>                erreur_type) <span class="sc">|&gt;</span></span>
+<span id="cb11-8"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">arrange</span>(terme, modele)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 4
+  modele     terme        estimation erreur_type
+  &lt;chr&gt;      &lt;chr&gt;             &lt;dbl&gt;       &lt;dbl&gt;
+1 M1 élève   faim_souvent      -13.6        5.09
+2 M2 + école faim_souvent      -14.2        5.26
+3 M1 élève   ses                24.7        2.72
+4 M2 + école ses                20.6        2.96</code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>Le corrigé compare aussi redouble et prescolaire ; on n’en montre que deux ici. Le coefficient de l’indice socio-économique baisse de 24,7 à 20,6 points quand on ajoute le milieu et le statut de l’école : une partie de l’association avec le niveau de vie de la famille passe par l’école fréquentée. Règle de présentation : montrer les modèles successifs (brut, puis élève, puis école), jamais un seul modèle « final ».</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 7 · Régression logistique : atteindre le seuil</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href aria-hidden="true" tabindex="-1"></a>logit <span class="ot">&lt;-</span> <span class="fu">pasec_pv</span>(</span>
+<span id="cb13-2"><a href aria-hidden="true" tabindex="-1"></a>  plan, <span class="fu">pasec_vars</span>(<span class="st">&quot;LECT&quot;</span>, <span class="st">&quot;seuil&quot;</span>),</span>
+<span id="cb13-3"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">quote</span>(survey<span class="sc">::</span><span class="fu">svyglm</span>(</span>
+<span id="cb13-4"><a href aria-hidden="true" tabindex="-1"></a>    score <span class="sc">~</span> fille <span class="sc">+</span> ses <span class="sc">+</span> prescolaire <span class="sc">+</span></span>
+<span id="cb13-5"><a href aria-hidden="true" tabindex="-1"></a>      redouble <span class="sc">+</span> faim_souvent <span class="sc">+</span> milieu <span class="sc">+</span> PAYS,</span>
+<span id="cb13-6"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">design =</span> design,</span>
+<span id="cb13-7"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">family =</span> stats<span class="sc">::</span><span class="fu">quasibinomial</span>())))</span>
+<span id="cb13-8"><a href aria-hidden="true" tabindex="-1"></a>res_logit <span class="ot">&lt;-</span> <span class="fu">pasec_tableau</span>(logit) <span class="sc">|&gt;</span></span>
+<span id="cb13-9"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">odds_ratio =</span> <span class="fu">exp</span>(estimation),</span>
+<span id="cb13-10"><a href aria-hidden="true" tabindex="-1"></a>                <span class="at">or_ic_bas  =</span> <span class="fu">exp</span>(ic_bas),</span>
+<span id="cb13-11"><a href aria-hidden="true" tabindex="-1"></a>                <span class="at">or_ic_haut =</span> <span class="fu">exp</span>(ic_haut))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<aside class="notes">
+<p>Partie 2 du script. pasec_vars(“LECT”, “seuil”) donne LECT_SEUIL1 à LECT_SEUIL5 : pour chaque valeur plausible, 1 si le score est strictement supérieur à 518,37, sinon 0 (créées par pasec_design()). pasec_pv() exécute le modèle sur chacune, avec les répliques, puis combine (Rubin). Dans quote(), le plan s’appelle design et la variable de score s’appelle score. quasibinomial plutôt que binomial : avec des poids, binomial() produit l’avertissement « non-integer #successes ». Les estimations sont identiques. Les coefficients sont en log de cote : exp() les transforme en odds ratios. Essentiel : les ___ sont stats::quasibinomial() et exp.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Lire les odds ratios</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: right;">Odds ratio</th>
+<th style="text-align: right;">IC à 95 %</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Fille</td>
+<td style="text-align: right;">1,32</td>
+<td style="text-align: right;">[1,04 ; 1,69]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Indice socio-économique (+1 écart-type)</td>
+<td style="text-align: right;">1,65</td>
+<td style="text-align: right;">[1,48 ; 1,85]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">A fréquenté le préscolaire</td>
+<td style="text-align: right;">1,19</td>
+<td style="text-align: right;">[0,97 ; 1,47]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">A redoublé</td>
+<td style="text-align: right;">0,65</td>
+<td style="text-align: right;">[0,52 ; 0,82]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">A souvent faim</td>
+<td style="text-align: right;">0,73</td>
+<td style="text-align: right;">[0,56 ; 0,94]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Semi-urbain (réf. urbain)</td>
+<td style="text-align: right;">0,48</td>
+<td style="text-align: right;">[0,33 ; 0,68]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Rural (réf. urbain)</td>
+<td style="text-align: right;">0,47</td>
+<td style="text-align: right;">[0,34 ; 0,65]</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<aside class="notes">
+<p>Un odds ratio inférieur à 1 signale une cote (rapport p / (1 - p)) plus faible d’atteindre le seuil, à autres variables égales. Redoublement : 0,65, soit une cote environ 35 % plus faible. Ce n’est pas « 35 % de chances en moins » : un odds ratio n’est pas un rapport de probabilités, et l’écart entre les deux est grand quand 4 élèves sur 10 atteignent le seuil. Pour une note, préférez des écarts de pourcentage d’élèves au-dessus du seuil (pasec_comparer(), TP 3) ou des probabilités prédites. Causalité inverse : on fait redoubler les élèves en difficulté. Le coefficient ne dit rien de l’effet du redoublement. Données simulées de l’atelier : ce ne sont pas des résultats PASEC.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Entre écoles ou au sein des écoles ?</h2>
+<ul>
+<li>La variance des scores se partage en <strong>variance entre écoles</strong> (les moyennes des écoles diffèrent) et <strong>variance au sein des écoles</strong>.</li>
+<li><strong>Part entre écoles</strong> = variance entre écoles / variance totale (corrélation intra-école).</li>
+<li>Une part élevée : savoir <strong>dans quelle école</strong> est un élève prédit beaucoup son score.</li>
+<li><strong>Après contrôles</strong> : on retire d’abord du score ce qui est associé au SES, au milieu, au statut de l’école et à la langue parlée à la maison.</li>
+<li>Une seule classe est évaluée par école : <strong>effet école et effet classe sont confondus</strong>.</li>
+</ul>
+<aside class="notes">
+<p>Le rapport PASEC2024 publie la part brute (tableau 4.1) et la part après trois blocs de contrôles (tableau 4.2) : bloc 1, SES ; bloc 2, + milieu et statut de l’école ; bloc 3, + langue parlée à la maison. Le PASEC estime un modèle multiniveau vide (encadré 4.1 du rapport). pasec_decomposition_variance() utilise l’estimateur des moments (analyse de la variance pondérée), plus rapide pour 16 pays, avec erreurs-types JK2 et 5 valeurs plausibles. Le rapport ne dit pas comment il traite les poids et les valeurs plausibles : comparez des ordres de grandeur, pas des décimales. Ce n’est pas un « effet école » causal : les écoles ne recrutent pas les mêmes élèves.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 8 · Part de la variance entre écoles</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_decomposition_variance</span>(base, <span class="st">&quot;LECT&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb14-2"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(<span class="fu">grepl</span>(<span class="st">&quot;part_inter&quot;</span>, terme)) <span class="sc">|&gt;</span></span>
+<span id="cb14-3"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(terme, estimation,</span>
+<span id="cb14-4"><a href aria-hidden="true" tabindex="-1"></a>                erreur_type, ic_bas, ic_haut)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 5
+  terme                estimation erreur_type ic_bas ic_haut
+  &lt;chr&gt;                     &lt;dbl&gt;       &lt;dbl&gt;  &lt;dbl&gt;   &lt;dbl&gt;
+1 PYA : part_inter_pct       20.3        5.32   9.86    30.7
+2 PYB : part_inter_pct       17.2        2.30  12.7     21.8
+3 PYC : part_inter_pct       20.8        3.47  14.0     27.6</code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>Partie 3 bis du script. La fonction prend la base, pas le plan : elle calcule elle-même les répliques JK2 et combine les 5 valeurs plausibles. Le résultat est donné par pays (codes PYA, PYB, PYC). Lecture : dans le jeu simulé, environ 17 à 21 % de la variance des scores en lecture se situe entre les écoles. C’est faible par rapport aux pays PASEC (diapositive suivante). Phrase type : « Environ un cinquième des différences de scores en lecture se situe entre les écoles, le reste entre élèves d’une même école. »</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 9 · Après contrôles</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href aria-hidden="true" tabindex="-1"></a>ctrl <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;SES&quot;</span>, <span class="st">&quot;milieu&quot;</span>, <span class="st">&quot;statut_ecole&quot;</span>,</span>
+<span id="cb16-2"><a href aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;francais_souvent&quot;</span>)</span>
+<span id="cb16-3"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_decomposition_variance</span>(base, <span class="st">&quot;LECT&quot;</span>,</span>
+<span id="cb16-4"><a href aria-hidden="true" tabindex="-1"></a>                             <span class="at">controles =</span> ctrl) <span class="sc">|&gt;</span></span>
+<span id="cb16-5"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(<span class="fu">grepl</span>(<span class="st">&quot;part_inter&quot;</span>, terme)) <span class="sc">|&gt;</span></span>
+<span id="cb16-6"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(terme, estimation, erreur_type)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 3
+  terme                estimation erreur_type
+  &lt;chr&gt;                     &lt;dbl&gt;       &lt;dbl&gt;
+1 PYA : part_inter_pct       16.5        5.30
+2 PYB : part_inter_pct       11.1        2.81
+3 PYC : part_inter_pct       18.8        4.31</code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>Essentiel : la variable géographique du bloc 2 est “milieu”. La part entre écoles baisse dans chaque pays (PYA : 20 % → 16 % ; PYB : 17 % → 11 % ; PYC : 21 % → 19 %) : une partie des différences entre écoles est associée au recrutement social et géographique des écoles. Ce qui reste n’est pas « l’effet des écoles » : d’autres différences de recrutement, non mesurées, peuvent subsister.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Repères publiés : PASEC2024, lecture</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Pays</th>
+<th style="text-align: right;">Part entre écoles (%)</th>
+<th style="text-align: right;">Après contrôles (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Madagascar</td>
+<td style="text-align: right;">70,9</td>
+<td style="text-align: right;">–</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bénin</td>
+<td style="text-align: right;">58,0</td>
+<td style="text-align: right;">33,8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Sénégal</td>
+<td style="text-align: right;">49,3</td>
+<td style="text-align: right;">29,2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Côte d’Ivoire</td>
+<td style="text-align: right;">47,6</td>
+<td style="text-align: right;">27,2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Gabon</td>
+<td style="text-align: right;">20,2</td>
+<td style="text-align: right;">–</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<aside class="notes">
+<p>Source : PASEC2024, rapport international sur le primaire, tableau 4.1 (p. 104) et tableau 4.2 (p. 107), relevés dans R/references_pasec2024.R. « – » : valeur non relevée dans le fichier de références de l’atelier. En lecture, la part entre écoles va de 20,2 % (Gabon) à 70,9 % (Madagascar) ; elle dépasse 45 % dans 12 pays sur 16. Le jeu simulé (environ 20 %) ne ressemble pas aux pays PASEC sur ce point : ne comparez pas les chiffres simulés aux chiffres publiés. Avec les vraies données, comparez votre résultat à ceux des tableaux 4.1 et 4.2 (ordres de grandeur).</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 10 (avancé) · Modèle multiniveau pondéré</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href aria-hidden="true" tabindex="-1"></a>icc <span class="ot">&lt;-</span> purrr<span class="sc">::</span><span class="fu">map_dbl</span>(PASEC<span class="sc">$</span>pv<span class="sc">$</span>LECT, \(pv) {</span>
+<span id="cb18-2"><a href aria-hidden="true" tabindex="-1"></a>  m0 <span class="ot">&lt;-</span> WeMix<span class="sc">::</span><span class="fu">mix</span>(</span>
+<span id="cb18-3"><a href aria-hidden="true" tabindex="-1"></a>    stats<span class="sc">::</span><span class="fu">as.formula</span>(<span class="fu">paste</span>(pv, <span class="st">&quot;~ 1 + (1 | ecole)&quot;</span>)),</span>
+<span id="cb18-4"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> donnees_mix,</span>
+<span id="cb18-5"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">weights =</span> <span class="fu">c</span>(<span class="st">&quot;poids_eleve_cond&quot;</span>, <span class="st">&quot;poids_ecole&quot;</span>))</span>
+<span id="cb18-6"><a href aria-hidden="true" tabindex="-1"></a>  v <span class="ot">&lt;-</span> m0<span class="sc">$</span>varDF<span class="sc">$</span>vcov</span>
+<span id="cb18-7"><a href aria-hidden="true" tabindex="-1"></a>  v[<span class="dv">1</span>] <span class="sc">/</span> <span class="fu">sum</span>(v)</span>
+<span id="cb18-8"><a href aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb18-9"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(icc)   <span class="co"># corrélation intra-école, 5 PV</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<aside class="notes">
+<p>Partie 4 du script, non exécutée dans ce diaporama (package WeMix requis, calcul long). donnees_mix vient de pasec_poids_niveaux(base) : les fichiers PASEC2024 ne donnent que le poids final de l’élève (rwgt0). La fonction en déduit un poids d’école et un poids conditionnel de l’élève à partir de l’effectif inscrit déclaré par l’enseignant (qep_23a + qep_23b). C’est une approximation, à signaler dans l’annexe technique. L’école est identifiée par pays + numéro (paste(ID_PAYS, ID_ECOLE)). Le corrigé estime ensuite le modèle complet sur chaque valeur plausible et combine les 5 résultats avec pasec_rubin().</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Écrire pour la note</h2>
 <table class="caption-top">
 <colgroup>
 <col style="width: 50%">
@@ -1119,41 +1679,100 @@ Atelier régional PASEC2024 · cours 2
 </colgroup>
 <thead>
 <tr class="header">
-<th>Coefficient</th>
-<th>Phrase pour la note</th>
+<th>On peut dire</th>
+<th>On ne peut pas dire</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>faim_souvent : −17 points</td>
-<td>« À niveau de vie, milieu et sexe égaux, les élèves qui ont souvent faim ont en moyenne 17 points de moins. »</td>
+<td>« À niveau de vie, milieu et sexe comparables, les élèves qui déclarent avoir souvent faim obtiennent en moyenne 17 points de moins en lecture. »</td>
+<td>« Nourrir les élèves augmenterait leurs scores de 17 points. »</td>
 </tr>
 <tr class="even">
-<td>milieuRural : écart négatif</td>
-<td>« … par rapport aux élèves des écoles urbaines (modalité de référence). »</td>
+<td>« À caractéristiques égales, les élèves qui ont redoublé atteignent moins souvent le seuil. »</td>
+<td>« Le redoublement fait baisser les résultats. »</td>
 </tr>
 <tr class="odd">
-<td>ses : + X points</td>
-<td>« … pour un écart-type de niveau de vie en plus. »</td>
+<td>« Une partie des différences de scores se situe entre les écoles ; elle diminue quand on tient compte du recrutement social. »</td>
+<td>« L’école détermine X % des résultats des élèves. »</td>
 </tr>
 </tbody>
 </table>
-
+<aside class="notes">
+<p>Pourquoi la colonne de droite est fausse : variables omises (santé, travail des enfants…), causalité inverse (on fait redoubler les élèves en difficulté), données transversales d’une seule année. Pour mesurer l’effet d’une politique (par exemple les cantines), il faut une évaluation d’impact. Mots à éviter dans la note : « effet », « impact », « fait baisser », « augmente », « explique ». Mots justes : « est associé à », « à caractéristiques comparables », « en moyenne ». Les chiffres de la colonne de gauche sont ceux du jeu simulé : remplacez-les par les vôtres.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
-<h2>4. (Avancé) Atteindre le seuil</h2>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href aria-hidden="true" tabindex="-1"></a>logit <span class="ot">&lt;-</span> <span class="fu">pasec_pv</span>(</span>
-<span id="cb5-2"><a href aria-hidden="true" tabindex="-1"></a>  plan, <span class="fu">pasec_vars</span>(<span class="st">&quot;LECT&quot;</span>, <span class="st">&quot;seuil&quot;</span>),</span>
-<span id="cb5-3"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">quote</span>(survey<span class="sc">::</span><span class="fu">svyglm</span>(</span>
-<span id="cb5-4"><a href aria-hidden="true" tabindex="-1"></a>    score <span class="sc">~</span> fille <span class="sc">+</span> ses <span class="sc">+</span> faim_souvent <span class="sc">+</span></span>
-<span id="cb5-5"><a href aria-hidden="true" tabindex="-1"></a>      milieu <span class="sc">+</span> PAYS,</span>
-<span id="cb5-6"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">design =</span> design,</span>
-<span id="cb5-7"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">family =</span> stats<span class="sc">::</span><span class="fu">quasibinomial</span>())))</span>
-<span id="cb5-8"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_tableau</span>(logit) <span class="sc">|&gt;</span></span>
-<span id="cb5-9"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">odds_ratio =</span> <span class="fu">exp</span>(estimation))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-
+<h2>Erreurs fréquentes</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Erreur ou message</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>could not find function &quot;pasec_ecart&quot;</code></td>
+<td>Fonctions non chargées, ou projet <code>tp-r.Rproj</code> non ouvert</td>
+<td>Ouvrir le projet, puis <code>source(&quot;R/pasec_fonctions.R&quot;)</code></td>
+</tr>
+<tr class="even">
+<td><code>all variables must be in design= argument</code></td>
+<td>Variable absente du plan : faute de frappe, <code>SES</code> pour <code>ses</code>, ou base du TP 1</td>
+<td>Vérifier <code>names(base)</code> ; lire <code>base_analytique_ses.rds</code></td>
+</tr>
+<tr class="odd">
+<td><code>non-integer #successes in a binomial glm!</code></td>
+<td><code>binomial()</code> avec des poids</td>
+<td><code>family = stats::quasibinomial()</code></td>
+</tr>
+<tr class="even">
+<td>Odds ratio de 0,65 lu « 35 % de chances en moins »</td>
+<td>Confusion entre cote et probabilité</td>
+<td>« Cote 35 % plus faible », ou écart de % au seuil</td>
+</tr>
+<tr class="odd">
+<td>« La faim fait baisser les scores »</td>
+<td>Lecture causale d’un coefficient</td>
+<td>« Est associé à… à caractéristiques comparables »</td>
+</tr>
+<tr class="even">
+<td>Part entre écoles lue comme « effet école »</td>
+<td>Recrutement des écoles ; une classe par école</td>
+<td>« Part des différences située entre les écoles »</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>Les messages de R s’affichent en anglais ou en français selon l’installation ; le sens est le même. Une erreur de saisie dans une variable de contrôle (« milieux ») produit le message de la 2e ligne : relire la liste controles = c(…) mot par mot. Si un coefficient change de signe d’un modèle à l’autre, ce n’est pas une erreur de calcul : des variables corrélées se partagent l’information. Le dire, et présenter les deux modèles.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
 <h2>À vous</h2>
@@ -1171,43 +1790,102 @@ Atelier régional PASEC2024 · cours 2
 <tbody>
 <tr class="odd">
 <td>Essentiel</td>
-<td>Complétez les ___ de <code>tp/04_modeles/essentiel/04_modeles.R</code>, sur le facteur de votre question</td>
+<td>Complétez les ___ de <code>tp/04_modeles/essentiel/04_modeles.R</code>, puis refaites les étapes 1 à 3 avec le facteur de votre question</td>
 </tr>
 <tr class="even">
 <td>Avancé</td>
-<td>Régression logistique ; multiniveau WeMix</td>
+<td><code>tp/04_modeles/avance</code> : 3 modèles emboîtés côte à côte ; interaction fille × milieu ; WeMix (corrélation intra-école) ; erreurs-types <code>svyglm</code> et multiniveau comparées</td>
 </tr>
 <tr class="odd">
-<td>Tous</td>
-<td>3 phrases « on peut dire » et 3 phrases « on ne peut pas dire »</td>
+<td>Pour la note</td>
+<td>Tableau Word à deux modèles, brut et contrôlé (<code>pasec_gts_regression()</code>, TP 6) ; 3 phrases « on peut dire », 3 « on ne peut pas dire », relues par un pair ; votre part entre écoles face aux tableaux 4.1 et 4.2</td>
 </tr>
 </tbody>
 </table>
+<aside class="notes">
+<p>Fiche A23, consignes : choisir le facteur et 4 à 6 contrôles ; écart brut puis à caractéristiques égales ; régression logistique de l’atteinte du seuil ; corrélation des indices de contexte et de moyens (A13b) avec le score ; part de la variance entre écoles ; phrases relues par le voisin. Critères : régression pondérée, 5 valeurs plausibles combinées, erreurs-types par réplication ; aucune formulation causale. Interaction (avancé) : pasec_ecart(plan, “LECT”, “fille * milieu”) ; le coefficient d’interaction dit si l’écart filles - garçons diffère selon le milieu.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
-<h2>Vérifiez</h2>
+<h2>Vérifiez vos résultats</h2>
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top">
+<colgroup>
+<col style="width: 57%">
+<col style="width: 42%">
+</colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Résultat</th>
-<th style="text-align: right;">Jeu simulé (points)</th>
+<th style="text-align: right;">Jeu simulé</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">Écart associé à la faim, brut</td>
+<td style="text-align: left;">Écart associé à la faim, brut (points)</td>
 <td style="text-align: right;">-41,5 [-48,4 ; -34,5]</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">À niveau de vie, milieu et sexe égaux</td>
+<td style="text-align: left;">À niveau de vie, milieu et sexe égaux (points)</td>
 <td style="text-align: right;">-17,0 [-25,1 ; -8,9]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Part de l’écart brut absorbée par les contrôles</td>
+<td style="text-align: right;">59 %</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Indice socio-économique : modèle 1 → modèle 2 (points)</td>
+<td style="text-align: right;">24,7 → 20,6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Odds ratio du redoublement (IC à 95 %)</td>
+<td style="text-align: right;">0,65 [0,52 ; 0,82]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Part de la variance entre écoles (%), brute → après contrôles</td>
+<td style="text-align: right;">PYA : 20 → 16 ; PYB : 17 → 11 ; PYC : 21 → 19</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
+<aside class="notes">
+<p>Valeurs calculées par le code de ce diaporama sur le jeu simulé (Pays A, B, C, codes PYA, PYB, PYC) ; ce ne sont pas des résultats PASEC. Ce sont les mêmes calculs que le cahier de TP (fiches/resultats_cahier_tp.R) : vous devez retrouver ces valeurs à la décimale près. Si vos chiffres diffèrent : vérifiez la base chargée (base_analytique_ses.rds), la liste des contrôles et le domaine (“LECT”).</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>À retenir</h2>
+<div class="retenir">
+<ol type="1">
+<li>Une régression PASEC = <strong>5 régressions pondérées</strong> combinées (Rubin), erreurs-types par <strong>réplication JK2</strong>.</li>
+<li>Un coefficient est une <strong>association à caractéristiques égales</strong>, parmi les variables du modèle : jamais un effet causal.</li>
+<li>Ajouter des variables <strong>change les coefficients</strong> : présentez les modèles successifs, brut puis contrôlé.</li>
+<li>Un <strong>odds ratio</strong> compare des cotes, pas des probabilités.</li>
+<li>La part de variance <strong>entre écoles</strong> dit où se situent les différences ; ce n’est pas un « effet école ».</li>
+</ol>
+</div>
+<p><strong>Suite</strong> : TP 5, visualiser les résultats (jeudi 28, 11 h 30) ; section 4 de la note.</p>
 
 </section>
     </div>

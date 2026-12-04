@@ -1053,7 +1053,7 @@ margin-right: 0; }
 
 <section class="quarto-title-block center">
   <h1 class="title">TP 8 · Contrôler la qualité des données</h1>
-  <p class="subtitle">Démonstration · jeudi 28 janvier 2027, après le cours 3 (travail personnel)</p>
+  <p class="subtitle">Démonstration · jeudi 28 janvier 2027, après le cours 3 et A31 (travail personnel, 1 h)</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -1067,156 +1067,763 @@ Atelier régional PASEC2024 · cours 2 et cours 3
 <section class="slide level2">
 <h2>Ce que vous allez faire</h2>
 <ul>
-<li>Retrouver <strong>5 anomalies cachées</strong> dans une copie des données.</li>
-<li>Mesurer la <strong>non-réponse</strong> aux variables de votre note.</li>
-<li>Vérifier si les <strong>non-répondants</strong> diffèrent des répondants.</li>
-<li>Examiner les <strong>poids</strong> ; écrire le paragraphe « limites ».</li>
+<li>Retrouver <strong>5 anomalies</strong> cachées dans une copie des données : doublon, filtre non respecté, valeurs aberrantes, école incohérente.</li>
+<li>Mesurer la <strong>non-réponse</strong> aux variables de votre note, sous ses trois formes.</li>
+<li>Vérifier si les <strong>non-répondants</strong> diffèrent des répondants, avec l’erreur-type.</li>
+<li>Examiner les <strong>poids</strong> et les <strong>répliques</strong> : population représentée, poids extrêmes, effectif efficace.</li>
+<li>Illustrer l’effet des <strong>exclusions</strong> sur une moyenne.</li>
+<li>Écrire le <strong>rapport de contrôle</strong> et le paragraphe « limites » de la note.</li>
 </ul>
-
+<aside class="notes">
+<p>Fiche C3 (cours 3, co-animé par le PASEC et le CRES, en lien avec A31) : 30 minutes en salle, puis 1 h de travail personnel, le TP 8. Scripts : tp-r/tp/08_qualite (essentiel, avancé, corrigé). Le diaporama suit le corrigé. Sections de la note : section 7 (limites) et annexe technique (section 8). Démonstration : environ 20 minutes.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
-<h2>1. Les contrôles, sur le fichier tel qu’il est</h2>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href aria-hidden="true" tabindex="-1"></a>ctrl <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(</span>
-<span id="cb1-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">pasec_controle_doublons</span>(eleves, <span class="st">&quot;ID_TOT&quot;</span>),</span>
-<span id="cb1-3"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">pasec_controle_filtre</span>(eleves, <span class="st">&quot;qe6a_33&quot;</span>,</span>
-<span id="cb1-4"><a href aria-hidden="true" tabindex="-1"></a>                        <span class="st">&quot;qe6a_34&quot;</span>),</span>
-<span id="cb1-5"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">pasec_controle_plage</span>(eleves, <span class="st">&quot;qe6a_02&quot;</span>, <span class="dv">8</span>, <span class="dv">18</span>),</span>
-<span id="cb1-6"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">pasec_controle_coherence_ecole</span>(eleves,</span>
-<span id="cb1-7"><a href aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">&quot;qde_19&quot;</span>, <span class="st">&quot;qep_14&quot;</span>)))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-</section>
-<section class="slide level2">
-<h2>1. Résultat des contrôles</h2>
-<div class="cell">
-<div class="cell-output-display">
+<h2>Où l’on en est</h2>
 <table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
 <thead>
 <tr class="header">
-<th style="text-align: left;">Contrôle</th>
-<th style="text-align: right;">Lignes</th>
+<th></th>
+<th>Fichier</th>
+<th>Rôle</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">Doublons de ID_TOT</td>
-<td style="text-align: right;">0</td>
+<td>Entrée</td>
+<td><code>pasec_lire(&quot;eleves&quot;)</code></td>
+<td>Le fichier élèves tel qu’il est diffusé (ici : jeu simulé), avec ses codes 6 et 9</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">qe6a_34 renseignée alors que qe6a_33 ≠ Oui</td>
-<td style="text-align: right;">0</td>
+<td>Entrée</td>
+<td><code>R/pasec_qualite.R</code></td>
+<td>Les fonctions de contrôle <code>pasec_controle_*()</code> et <code>pasec_taux_nr()</code></td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">qe6a_34 vide alors que qe6a_33 = Oui</td>
-<td style="text-align: right;">0</td>
+<td>Exercice</td>
+<td><code>copie</code></td>
+<td>Le même fichier, avec 5 anomalies introduites par le script</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">qe6a_02 hors de [8 ; 18]</td>
-<td style="text-align: right;">0</td>
+<td>Sortie</td>
+<td><code>sorties/rapport_controle_qualite.csv</code></td>
+<td>Le rapport de contrôle, pour l’annexe technique</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Valeurs différentes dans une même école : qde_19</td>
-<td style="text-align: right;">0</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Valeurs différentes dans une même école : qep_14</td>
-<td style="text-align: right;">0</td>
+<td>Sortie</td>
+<td>Section 7 et annexe technique</td>
+<td>Le paragraphe « Qualité des données et limites »</td>
 </tr>
 </tbody>
 </table>
-</div>
-</div>
+<aside class="notes">
+<p>Le TP part du fichier élèves et non de la base analytique : on contrôle les données avant tout recodage, avec leurs codes réservés (6 = réponse invalide, 9 = non-réponse). Dans les vraies données, le PASEC a déjà fait ces contrôles (manuel de nettoyage) ; l’exercice apprend à les refaire sur vos propres extractions, jointures et recodages. Le matin, le cours 3 et A31 ont traité la couverture, les exclusions, la non-réponse et les biais de mesure.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
-<h2>2. La non-réponse</h2>
+<h2>Cinq familles de contrôles</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Contrôle</th>
+<th>Ce qu’on vérifie</th>
+<th>Fonction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Identifiants</td>
+<td>Aucun élève en double</td>
+<td><code>pasec_controle_doublons()</code></td>
+</tr>
+<tr class="even">
+<td>Questions filtrées</td>
+<td>« Si oui… » : vide pour les non-concernés, renseignée pour les autres</td>
+<td><code>pasec_controle_filtre()</code></td>
+</tr>
+<tr class="odd">
+<td>Plages</td>
+<td>Valeurs plausibles (âge, effectif de la classe)</td>
+<td><code>pasec_controle_plage()</code></td>
+</tr>
+<tr class="even">
+<td>Cohérence dans l’école</td>
+<td>Réponses de l’enseignant et du directeur identiques pour tous les élèves d’une école</td>
+<td><code>pasec_controle_coherence_ecole()</code></td>
+</tr>
+<tr class="odd">
+<td>Poids</td>
+<td>Dispersion des poids, structure des répliques JK2</td>
+<td><code>pasec_controle_poids()</code>, <code>pasec_controle_repliques()</code></td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>Ces contrôles s’inspirent du manuel de nettoyage PASEC2024, adaptés à la structure du fichier diffusé : une ligne par élève, avec les réponses de l’enseignant (qep_), du directeur (qde_) et des parents (qp) recopiées sur la ligne de l’élève. Chaque fonction renvoie un tableau : controle (le libellé), lignes (le nombre de lignes ou d’écoles en anomalie) et exemples (jusqu’à 5 identifiants). On peut donc les empiler avec dplyr::bind_rows() pour former le rapport.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Trois formes d’information manquante</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Forme</th>
+<th>Code</th>
+<th>Exemple</th>
+<th>Statut</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Réponse invalide</td>
+<td>6 (96 pour une variable à deux chiffres)</td>
+<td>Deux cases cochées</td>
+<td>Non-réponse au sens strict → NA</td>
+</tr>
+<tr class="even">
+<td>Non-réponse</td>
+<td>9 (99)</td>
+<td>Question laissée sans réponse</td>
+<td>Non-réponse au sens strict → NA</td>
+</tr>
+<tr class="odd">
+<td>Case vide</td>
+<td>Vide</td>
+<td>Question filtrée, élève non concerné ; questionnaire non retourné</td>
+<td>Normale si la question est filtrée ; à étudier sinon</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>Seules les deux premières formes sont de la non-réponse au sens strict ; les cases vides des questions filtrées sont normales (par exemple qe6a_34 pour un élève sans manuel). Attention aux variables numériques : 9 ans d’ancienneté est une vraie valeur ; pour qep_23a (effectif de la classe), les codes réservés sont 996 et 999. Rappel du piège de la fiche C3 : les poids corrigent l’absence des élèves (non-réponse totale), pas la non-réponse aux questions.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 0. La copie et ses 5 anomalies</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href aria-hidden="true" tabindex="-1"></a>vars_note <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;qe6a_06&quot;</span>, <span class="st">&quot;qe6a_16&quot;</span>,</span>
-<span id="cb2-2"><a href aria-hidden="true" tabindex="-1"></a>               <span class="st">&quot;qe6a_20&quot;</span>, <span class="st">&quot;qe6a_33&quot;</span>)</span>
-<span id="cb2-3"><a href aria-hidden="true" tabindex="-1"></a>nr <span class="ot">&lt;-</span> <span class="fu">pasec_taux_nr</span>(eleves, vars_note)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">8</span>)</span>
+<span id="cb1-2"><a href aria-hidden="true" tabindex="-1"></a>copie <span class="ot">&lt;-</span> eleves</span>
+<span id="cb1-3"><a href aria-hidden="true" tabindex="-1"></a>i <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">nrow</span>(copie), <span class="dv">5</span>)</span>
+<span id="cb1-4"><a href aria-hidden="true" tabindex="-1"></a>copie <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(copie, copie[i[<span class="dv">1</span>], ])</span>
+<span id="cb1-5"><a href aria-hidden="true" tabindex="-1"></a>sans_manuel <span class="ot">&lt;-</span> <span class="fu">which</span>(copie<span class="sc">$</span>qe6a_33 <span class="sc">==</span> <span class="dv">2</span>)</span>
+<span id="cb1-6"><a href aria-hidden="true" tabindex="-1"></a>copie<span class="sc">$</span>qe6a_34[sans_manuel[<span class="dv">1</span>]] <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb1-7"><a href aria-hidden="true" tabindex="-1"></a>copie<span class="sc">$</span>qe6a_02[i[<span class="dv">2</span>]] <span class="ot">&lt;-</span> <span class="dv">25</span></span>
+<span id="cb1-8"><a href aria-hidden="true" tabindex="-1"></a><span class="co"># ... + une école incohérente (qde_19)</span></span>
+<span id="cb1-9"><a href aria-hidden="true" tabindex="-1"></a><span class="co"># ... + un effectif de classe aberrant (qep_23a)</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+<aside class="notes">
+<p>Le script complet est dans la section 0 de 08_qualite.R. Cinq anomalies : 1. un élève en double ; 2. un élève sans manuel (qe6a_33 = 2) qui répond quand même à la question filtrée qe6a_34 ; 3. un âge de 25 ans ; 4. une école où la localisation (qde_19) varie d’un élève à l’autre ; 5. un effectif de classe de 400 élèves, recopié sur tous les élèves d’une école. set.seed(8) garantit que tout le monde a les mêmes anomalies. Pendant la démonstration, on applique les contrôles au fichier propre (eleves) : les participants les appliquent ensuite à la copie et retrouvent eux-mêmes les anomalies.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
-<h2>2. Invalide, non-réponse, case vide</h2>
+<h2>Étape 1. Doublons et questions filtrées</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href aria-hidden="true" tabindex="-1"></a>dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(</span>
+<span id="cb2-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">pasec_controle_doublons</span>(eleves, <span class="st">&quot;ID_TOT&quot;</span>),</span>
+<span id="cb2-3"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">pasec_controle_filtre</span>(eleves, <span class="st">&quot;qe6a_33&quot;</span>,</span>
+<span id="cb2-4"><a href aria-hidden="true" tabindex="-1"></a>                        <span class="st">&quot;qe6a_34&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb2-5"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(controle, lignes)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 2
+  controle                                   lignes
+  &lt;chr&gt;                                       &lt;int&gt;
+1 Doublons de ID_TOT                              0
+2 qe6a_34 renseignée alors que qe6a_33 ≠ Oui      0
+3 qe6a_34 vide alors que qe6a_33 = Oui            0</code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>ID_TOT est l’identifiant international unique de l’élève : il ne doit apparaître qu’une fois sur toute la base (ID_ELEVE est numéroté dans chaque pays : pour lui, il faudrait c(“ID_PAYS”, “ID_ELEVE”)). Le contrôle de filtre vérifie les deux sens : un élève non concerné (qe6a_33 différent de « Oui ») doit avoir une case vide à qe6a_34 ; un élève concerné doit avoir une réponse ou un code 6 ou 9. Sur le fichier propre, toutes les lignes valent 0 : c’est ce qu’on attend. Sur la copie, deux de ces contrôles signalent une anomalie.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 1. Plages et cohérence dans l’école</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href aria-hidden="true" tabindex="-1"></a>dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(</span>
+<span id="cb4-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">pasec_controle_plage</span>(eleves, <span class="st">&quot;qe6a_02&quot;</span>, <span class="dv">8</span>, <span class="dv">18</span>),</span>
+<span id="cb4-3"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">pasec_controle_plage</span>(eleves, <span class="st">&quot;qep_23a&quot;</span>, <span class="dv">0</span>, <span class="dv">150</span>,</span>
+<span id="cb4-4"><a href aria-hidden="true" tabindex="-1"></a>                       <span class="at">codes =</span> <span class="fu">c</span>(<span class="dv">996</span>, <span class="dv">999</span>)),</span>
+<span id="cb4-5"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">pasec_controle_coherence_ecole</span>(eleves,</span>
+<span id="cb4-6"><a href aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">&quot;qde_19&quot;</span>, <span class="st">&quot;qep_14&quot;</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb4-7"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(controle, lignes)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 2
+  controle                                         lignes
+  &lt;chr&gt;                                             &lt;int&gt;
+1 qe6a_02 hors de [8 ; 18]                              0
+2 qep_23a hors de [0 ; 150]                             0
+3 Valeurs différentes dans une même école : qde_19      0
+4 Valeurs différentes dans une même école : qep_14      0</code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>Plage : les codes réservés et les cases vides sont exclus avant le contrôle ; pour qep_23a, on précise les codes 996 et 999. La plage de 8 à 18 ans pour l’âge en fin de primaire est un choix de l’analyste : il se documente dans l’annexe technique. Cohérence dans l’école : pour qde_19 (localisation de l’école) et qep_14 (statut de l’enseignant), la fonction compte les écoles où la valeur n’est pas la même pour tous les élèves. Le corrigé contrôle aussi qde_10, qde_101 et deux autres filtres (qe6a_35 → qe6a_36, qe6a_06 → qe6a_07_1).</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Que faire de chaque anomalie ?</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Anomalie</th>
+<th>Décision</th>
+<th>À écrire</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Élève en double</td>
+<td>Garder une seule ligne</td>
+<td>Nombre de doublons retirés</td>
+</tr>
+<tr class="even">
+<td>Filtre non respecté</td>
+<td>Signaler ; ne pas utiliser la réponse</td>
+<td>Variable et nombre de cas</td>
+</tr>
+<tr class="odd">
+<td>Âge de 25 ans</td>
+<td>NA, et le signaler</td>
+<td>Plage retenue (8 à 18 ans)</td>
+</tr>
+<tr class="even">
+<td>Localisation qui varie dans une école</td>
+<td>Signaler ; valeur majoritaire de l’école ou NA</td>
+<td>Règle appliquée</td>
+</tr>
+<tr class="odd">
+<td>Effectif de classe de 400</td>
+<td>NA pour l’indicateur de taille de classe</td>
+<td>L’erreur touche tous les élèves de l’école</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>Décisions du corrigé (section 1). Principe : on ne corrige jamais une anomalie en silence. Chaque décision va dans l’annexe technique de la note, avec le nombre de lignes concernées. Remarque de lecture du rapport : le doublon apparaît sur 2 lignes (les deux copies), l’effectif aberrant sur toutes les lignes des élèves de l’école concernée, et l’incohérence de localisation est comptée en écoles, pas en élèves.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 2. Mesurer la non-réponse</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href aria-hidden="true" tabindex="-1"></a>vars_note <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;qe6a_06&quot;</span>, <span class="st">&quot;qe6a_14&quot;</span>, <span class="st">&quot;qe6a_16&quot;</span>,</span>
+<span id="cb6-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;qe6a_20&quot;</span>, <span class="st">&quot;qe6a_33&quot;</span>, <span class="st">&quot;qe6a_37&quot;</span>, <span class="st">&quot;qe6a_39&quot;</span>)</span>
+<span id="cb6-3"><a href aria-hidden="true" tabindex="-1"></a>nr <span class="ot">&lt;-</span> <span class="fu">pasec_taux_nr</span>(eleves, vars_note)</span>
+<span id="cb6-4"><a href aria-hidden="true" tabindex="-1"></a>nr <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">mutate</span>(dplyr<span class="sc">::</span><span class="fu">across</span>(<span class="sc">-</span>variable,</span>
+<span id="cb6-5"><a href aria-hidden="true" tabindex="-1"></a>  \(x) <span class="fu">round</span>(x, <span class="dv">1</span>))) <span class="sc">|&gt;</span> <span class="fu">as.data.frame</span>()</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  variable invalide_pct non_reponse_pct vide_pct total_pondere_pct
+1  qe6a_06          0.8             3.0        0               3.9
+2  qe6a_16          0.7             2.8        0               3.6
+3  qe6a_39          0.7             2.4        0               3.0
+4  qe6a_14          0.6             2.5        0               2.9
+5  qe6a_20          0.6             2.4        0               2.9
+6  qe6a_33          0.5             2.2        0               2.4
+7  qe6a_37          0.7             1.8        0               2.4</code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>pasec_taux_nr() distingue les trois formes : invalide_pct (code 6), non_reponse_pct (code 9) et vide_pct (case vide), en pourcentages non pondérés ; total_pondere_pct est la part pondérée (poids rwgt0) des trois formes réunies. Le tableau est trié du plus fort au plus faible taux. Aucune de ces 7 questions n’est filtrée : pas de case vide. Remplacez vars_note par les 5 à 7 variables de votre propre note.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Les 7 variables étudiées</h2>
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top">
+<colgroup>
+<col style="width: 8%">
+<col style="width: 38%">
+<col style="width: 14%">
+<col style="width: 17%">
+<col style="width: 20%">
+</colgroup>
 <thead>
 <tr class="header">
-<th style="text-align: left;">Variable</th>
+<th style="text-align: left;">Code</th>
+<th style="text-align: left;">Sujet</th>
 <th style="text-align: right;">Invalide (%)</th>
 <th style="text-align: right;">Non-réponse (%)</th>
-<th style="text-align: right;">Vide (%)</th>
 <th style="text-align: right;">Total pondéré (%)</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">qe6a_06</td>
+<td style="text-align: left;">Pré-primaire</td>
 <td style="text-align: right;">0,8</td>
 <td style="text-align: right;">3,0</td>
-<td style="text-align: right;">0,0</td>
 <td style="text-align: right;">3,9</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">qe6a_16</td>
+<td style="text-align: left;">Faim en classe</td>
 <td style="text-align: right;">0,7</td>
 <td style="text-align: right;">2,8</td>
-<td style="text-align: right;">0,0</td>
 <td style="text-align: right;">3,6</td>
 </tr>
 <tr class="odd">
+<td style="text-align: left;">qe6a_39</td>
+<td style="text-align: left;">Électricité à la maison</td>
+<td style="text-align: right;">0,7</td>
+<td style="text-align: right;">2,4</td>
+<td style="text-align: right;">3,0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">qe6a_14</td>
+<td style="text-align: left;">Repas avant l’école</td>
+<td style="text-align: right;">0,6</td>
+<td style="text-align: right;">2,5</td>
+<td style="text-align: right;">2,9</td>
+</tr>
+<tr class="odd">
 <td style="text-align: left;">qe6a_20</td>
+<td style="text-align: left;">Langue d’enseignement à la maison</td>
 <td style="text-align: right;">0,6</td>
 <td style="text-align: right;">2,4</td>
-<td style="text-align: right;">0,0</td>
 <td style="text-align: right;">2,9</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">qe6a_33</td>
+<td style="text-align: left;">Manuel de lecture en classe</td>
 <td style="text-align: right;">0,5</td>
 <td style="text-align: right;">2,2</td>
-<td style="text-align: right;">0,0</td>
+<td style="text-align: right;">2,4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">qe6a_37</td>
+<td style="text-align: left;">Livres à la maison</td>
+<td style="text-align: right;">0,7</td>
+<td style="text-align: right;">1,8</td>
 <td style="text-align: right;">2,4</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-
+<aside class="notes">
+<p>Lecture : dans le jeu simulé, la non-réponse va de 2,4 % à 3,9 % selon la question. Ces taux sont faibles ; avec les vraies données, ils peuvent être bien plus élevés pour certaines questions (questionnaire parents, questions sensibles). Un taux faible ne suffit pas : il faut aussi vérifier que les non-répondants ne diffèrent pas des répondants (étape suivante). Jeu simulé : ce ne sont pas des résultats PASEC.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
-<h2>3. Les non-répondants sont-ils différents ?</h2>
+<h2>Étape 2. Répondants et non-répondants</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href aria-hidden="true" tabindex="-1"></a>plan_nr <span class="ot">&lt;-</span> <span class="fu">pasec_design</span>(dplyr<span class="sc">::</span><span class="fu">mutate</span>(eleves,</span>
-<span id="cb3-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">non_rep =</span> <span class="fu">as.numeric</span>(</span>
-<span id="cb3-3"><a href aria-hidden="true" tabindex="-1"></a>    <span class="fu">as.numeric</span>(qe6a_16) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">6</span>, <span class="dv">9</span>))))</span>
-<span id="cb3-4"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_ecart</span>(plan_nr, <span class="st">&quot;LECT&quot;</span>, <span class="st">&quot;non_rep&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb3-5"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(terme <span class="sc">==</span> <span class="st">&quot;non_rep&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb3-6"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(estimation, erreur_type, p_valeur)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href aria-hidden="true" tabindex="-1"></a>eleves <span class="sc">|&gt;</span></span>
+<span id="cb8-2"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">repond =</span> dplyr<span class="sc">::</span><span class="fu">if_else</span>(</span>
+<span id="cb8-3"><a href aria-hidden="true" tabindex="-1"></a>    <span class="fu">as.numeric</span>(qe6a_16) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">6</span>, <span class="dv">9</span>),</span>
+<span id="cb8-4"><a href aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Non-répondant&quot;</span>, <span class="st">&quot;Répondant&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb8-5"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">group_by</span>(repond) <span class="sc">|&gt;</span></span>
+<span id="cb8-6"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">summarise</span>(<span class="at">eleves =</span> dplyr<span class="sc">::</span><span class="fu">n</span>(),</span>
+<span id="cb8-7"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">score =</span> <span class="fu">round</span>(stats<span class="sc">::</span><span class="fu">weighted.mean</span>(LECT_PV1,</span>
+<span id="cb8-8"><a href aria-hidden="true" tabindex="-1"></a>                                       rwgt0), <span class="dv">1</span>))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 3
+  repond        eleves score
+  &lt;chr&gt;          &lt;int&gt; &lt;dbl&gt;
+1 Non-répondant    124 507  
+2 Répondant       3476 490.9</code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>qe6a_16 : « Est-ce qu’il t’arrive d’avoir faim en classe ? ». Un premier regard, pondéré, sur la première valeur plausible seulement : les 124 non-répondants ont un score plus élevé que les répondants. Mais l’écart porte sur peu d’élèves, et ce calcul n’a ni erreur-type ni les 5 valeurs plausibles : on ne peut pas conclure. On le teste à l’étape suivante.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 2. L’écart est-il significatif ?</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href aria-hidden="true" tabindex="-1"></a>plan_nr <span class="ot">&lt;-</span> <span class="fu">pasec_design</span>(dplyr<span class="sc">::</span><span class="fu">mutate</span>(eleves,</span>
+<span id="cb10-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">non_repondant =</span> <span class="fu">as.numeric</span>(</span>
+<span id="cb10-3"><a href aria-hidden="true" tabindex="-1"></a>    <span class="fu">as.numeric</span>(qe6a_16) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">6</span>, <span class="dv">9</span>))))</span>
+<span id="cb10-4"><a href aria-hidden="true" tabindex="-1"></a>e_nr <span class="ot">&lt;-</span> <span class="fu">pasec_ecart</span>(plan_nr, <span class="st">&quot;LECT&quot;</span>, <span class="st">&quot;non_repondant&quot;</span>)</span>
+<span id="cb10-5"><a href aria-hidden="true" tabindex="-1"></a>e_nr <span class="sc">|&gt;</span></span>
+<span id="cb10-6"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(terme <span class="sc">==</span> <span class="st">&quot;non_repondant&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb10-7"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(estimation, erreur_type, p_valeur)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 1 × 3
   estimation erreur_type p_valeur
        &lt;dbl&gt;       &lt;dbl&gt;    &lt;dbl&gt;
-1       10.1        10.0    0.315</code></pre>
+1      10.06       10.02   0.3154</code></pre>
 </div>
 </div>
-
+<aside class="notes">
+<p>pasec_ecart() estime l’écart de score entre non-répondants et répondants (régression pondérée sur l’indicatrice), avec les 5 valeurs plausibles et les répliques JK2. Lecture : les non-répondants ont en moyenne 10,1 points de plus, avec une erreur-type de 10,0 points ; p = 0,32 : l’écart n’est pas significatif. Dans le jeu simulé, la non-réponse est tirée au hasard. Avec les vraies données, si les non-répondants sont plus faibles (ou plus forts), supprimer les NA biaise les résultats : il faut le mesurer et le décrire dans l’annexe technique.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
-<h2>4. Les poids</h2>
+<h2>Étape 2. Le questionnaire parents non retourné</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_controle_poids</span>(eleves) <span class="sc">|&gt;</span></span>
-<span id="cb5-2"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(PAYS, population, n_efficace)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href aria-hidden="true" tabindex="-1"></a>plan_qp <span class="ot">&lt;-</span> <span class="fu">pasec_design</span>(dplyr<span class="sc">::</span><span class="fu">mutate</span>(eleves,</span>
+<span id="cb12-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">sans_qp =</span> <span class="fu">as.numeric</span>(<span class="fu">is.na</span>(qp09) <span class="sc">&amp;</span> <span class="fu">is.na</span>(qp19))))</span>
+<span id="cb12-3"><a href aria-hidden="true" tabindex="-1"></a>survey<span class="sc">::</span><span class="fu">svymean</span>(<span class="sc">~</span>sans_qp, plan_qp)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 3 × 3
-  PAYS   population n_efficace
-  &lt;chr&gt;       &lt;dbl&gt;      &lt;dbl&gt;
-1 Pays A      67296        829
-2 Pays B      62761        856
-3 Pays C      67971        794</code></pre>
+<pre><code>           mean     SE
+sans_qp 0.12467 0.0055</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href aria-hidden="true" tabindex="-1"></a>e_qp <span class="ot">&lt;-</span> <span class="fu">pasec_ecart</span>(plan_qp, <span class="st">&quot;LECT&quot;</span>, <span class="st">&quot;sans_qp&quot;</span>)</span>
+<span id="cb14-2"><a href aria-hidden="true" tabindex="-1"></a>e_qp <span class="sc">|&gt;</span></span>
+<span id="cb14-3"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(terme <span class="sc">==</span> <span class="st">&quot;sans_qp&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb14-4"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(estimation, erreur_type, p_valeur)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 3
+  estimation erreur_type p_valeur
+       &lt;dbl&gt;       &lt;dbl&gt;    &lt;dbl&gt;
+1     -1.371       5.561   0.8053</code></pre>
 </div>
 </div>
-
+<aside class="notes">
+<p>Quand le questionnaire parents n’est pas retourné, toutes les variables qp sont vides : c’est une non-réponse totale, souvent liée au milieu social. Avant d’utiliser qp09 (éducation des parents) ou qp19 (niveau de vie perçu), on compare les élèves avec et sans questionnaire. Lecture : 12,5 % des élèves (part pondérée) n’ont pas de questionnaire parents ; leur score ne diffère pas significativement de celui des autres (écart de -1,4 point, p = 0,81). Dans le jeu simulé, ces questionnaires manquent au hasard. Avec les vraies données, un écart significatif signifie que les analyses sur les variables qp portent sur une population particulière : l’écrire dans l’annexe technique.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 3. Les poids</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_controle_poids</span>(eleves) <span class="sc">|&gt;</span></span>
+<span id="cb16-2"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(PAYS, eleves, population,</span>
+<span id="cb16-3"><a href aria-hidden="true" tabindex="-1"></a>                rapport_max_min, n_efficace)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 5
+  PAYS   eleves population rapport_max_min n_efficace
+  &lt;chr&gt;   &lt;int&gt;      &lt;dbl&gt;           &lt;dbl&gt;      &lt;dbl&gt;
+1 Pays A   1200      67296            21.6        829
+2 Pays B   1200      62761            17.1        856
+3 Pays C   1200      67971            22.8        794</code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>population : nombre d’élèves représentés (somme des poids rwgt0) ; rapport_max_min : rapport entre le plus grand et le plus petit poids, qui mesure leur dispersion ; n_efficace : effectif « efficace » de Kish, n / (1 + CV² des poids), c’est-à-dire la taille d’un échantillon aléatoire simple de même précision en ne tenant compte que des poids. Lecture : dans le pays A, les 1200 élèves valent, du seul fait des poids, environ 829 élèves tirés au hasard. L’effet de grappe (élèves d’une même école) réduit encore cette précision : c’est l’objet de la question A3 du parcours avancé. Jeu simulé.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 3. La structure des répliques JK2</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_controle_repliques</span>(eleves)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 4
+  PAYS   ecoles repliques_actives valeurs_hors_jk2
+  &lt;chr&gt;   &lt;int&gt;             &lt;int&gt;            &lt;int&gt;
+1 Pays A     60                30                0
+2 Pays B     60                30                0
+3 Pays C     60                30                0</code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>Chaque réplique JK2 modifie une paire d’écoles (pseudo-strate) : une école est retirée (poids 0), l’autre voit son poids doublé (2 fois le poids final) ; les autres élèves gardent le poids final. On attend donc environ une réplique active par paire d’écoles (ici 60 écoles, soit 30 paires et 30 répliques actives ; les 70 autres répliques valent le poids final et contribuent 0 à la variance) et aucune valeur hors de 0, 1 ou 2 fois le poids final. Un problème ici signale une erreur de fichier ou de jointure, à corriger avant tout calcul d’erreur-type.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 4. L’effet des exclusions sur une moyenne</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href aria-hidden="true" tabindex="-1"></a>exclusion <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
+<span id="cb20-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">part_exclue =</span> <span class="fu">c</span>(<span class="dv">0</span>, .<span class="dv">05</span>, .<span class="dv">10</span>, .<span class="dv">20</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb20-3"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">moyenne_observee =</span> <span class="fu">round</span>(</span>
+<span id="cb20-4"><a href aria-hidden="true" tabindex="-1"></a>    <span class="dv">500</span> <span class="sc">+</span> <span class="dv">100</span> <span class="sc">*</span> stats<span class="sc">::</span><span class="fu">dnorm</span>(stats<span class="sc">::</span><span class="fu">qnorm</span>(part_exclue)) <span class="sc">/</span></span>
+<span id="cb20-5"><a href aria-hidden="true" tabindex="-1"></a>      (<span class="dv">1</span> <span class="sc">-</span> part_exclue), <span class="dv">1</span>))</span>
+<span id="cb20-6"><a href aria-hidden="true" tabindex="-1"></a>exclusion</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 2
+  part_exclue moyenne_observee
+        &lt;dbl&gt;            &lt;dbl&gt;
+1        0               500  
+2        0.05            510.9
+3        0.1             519.5
+4        0.2             535  </code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>Hypothèse d’école : des scores distribués selon une loi normale de moyenne 500 et d’écart-type 100, et des élèves exclus (ou absents, ou hors de l’école) qui sont les plus faibles. La moyenne des élèves restants est celle d’une loi normale tronquée. Lecture : 5 % d’exclus parmi les plus faibles donnent une moyenne observée de 510,9 au lieu de 500 ; 10 %, 519,5 ; 20 %, 535,0. Les exclusions réelles sont bien plus faibles et ne portent pas seulement sur les plus faibles : c’est une borne, pas une estimation. Le message : les résultats PASEC décrivent les élèves scolarisés et évalués (manuel d’échantillonnage, tableau 1 ; rapport international PASEC2024, tableaux 1.2 et 1.8).</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 5. Le rapport de contrôle</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href aria-hidden="true" tabindex="-1"></a>rapport <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(</span>
+<span id="cb22-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">pasec_controle_doublons</span>(copie, <span class="st">&quot;ID_TOT&quot;</span>),</span>
+<span id="cb22-3"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">pasec_controle_filtre</span>(copie, <span class="st">&quot;qe6a_33&quot;</span>, <span class="st">&quot;qe6a_34&quot;</span>),</span>
+<span id="cb22-4"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">pasec_controle_plage</span>(copie, <span class="st">&quot;qe6a_02&quot;</span>, <span class="dv">8</span>, <span class="dv">18</span>),</span>
+<span id="cb22-5"><a href aria-hidden="true" tabindex="-1"></a>  <span class="co"># ... les autres contrôles de l&#39;étape 1</span></span>
+<span id="cb22-6"><a href aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">filter</span>(lignes <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb22-7"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(<span class="st">&quot;sorties&quot;</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb22-8"><a href aria-hidden="true" tabindex="-1"></a>readr<span class="sc">::</span><span class="fu">write_csv</span>(rapport,</span>
+<span id="cb22-9"><a href aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;sorties/rapport_controle_qualite.csv&quot;</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<aside class="notes">
+<p>dplyr::filter(lignes &gt; 0) ne garde que les contrôles qui ont trouvé quelque chose. Le fichier CSV contient le libellé du contrôle, le nombre de lignes et jusqu’à 5 identifiants d’exemple : c’est la base du paragraphe « qualité des données » de l’annexe technique. Ouvrir le CSV dans un tableur : séparateur virgule. Les identifiants du jeu simulé sont fictifs ; avec les vraies données, le rapport reste un document de travail interne.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Écrire la section « limites »</h2>
+<ul>
+<li>Nommer la <strong>population</strong> : « les élèves de fin de primaire scolarisés et évalués », jamais « les enfants ».</li>
+<li>Donner les <strong>taux de non-réponse</strong> des variables clés, et dire si les non-répondants diffèrent des répondants.</li>
+<li>Signaler les <strong>anomalies</strong> trouvées et la décision prise pour chacune.</li>
+<li>Rappeler les <strong>exclusions</strong> et la couverture, avec les chiffres publiés par le PASEC.</li>
+<li>Ne tirer <strong>aucune conclusion causale</strong>, et aucune évolution entre cycles sans les chiffres publiés.</li>
+</ul>
+<aside class="notes">
+<p>Phrase type (section 7, 3 à 5 lignes) : « Les résultats portent sur les élèves de fin de primaire scolarisés et évalués en 2025 ; les enfants hors de l’école et les élèves exclus de l’échantillon n’y sont pas représentés. La non-réponse aux questions utilisées reste inférieure à X % ; les élèves qui n’ont pas répondu à la question sur la faim n’ont pas un score significativement différent des autres. Les relations décrites sont des associations, non des effets. » Remplacer X par vos chiffres. Les taux de couverture et d’exclusion sont à prendre dans le rapport international PASEC2024 (tableaux 1.2 et 1.8), sans les recalculer.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Erreurs fréquentes</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Erreur ou message</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Supprimer les non-répondants sans les comparer aux répondants</td>
+<td>Non-réponse supposée aléatoire</td>
+<td><code>pasec_ecart()</code> sur l’indicatrice de non-réponse</td>
+</tr>
+<tr class="even">
+<td>Corriger une anomalie sans la signaler</td>
+<td>Choix invisible pour le lecteur</td>
+<td>L’écrire dans l’annexe technique</td>
+</tr>
+<tr class="odd">
+<td>Compter les cases vides d’une question filtrée comme non-réponse</td>
+<td>Filtre ignoré</td>
+<td>Distinguer vide, 6 et 9 : <code>pasec_taux_nr()</code></td>
+</tr>
+<tr class="even">
+<td>Croire que les poids corrigent la non-réponse aux questions</td>
+<td>Les poids ne corrigent que l’absence des élèves</td>
+<td>Mesurer et décrire la non-réponse</td>
+</tr>
+<tr class="odd">
+<td><code>object &#39;copie&#39; not found</code> (<code>objet &#39;copie&#39; introuvable</code>)</td>
+<td>Section 0 non exécutée</td>
+<td>Exécuter le script dans l’ordre</td>
+</tr>
+<tr class="even">
+<td><code>could not find function &quot;pasec_taux_nr&quot;</code></td>
+<td>Fichier de fonctions non chargé</td>
+<td><code>source(&quot;R/pasec_qualite.R&quot;, encoding = &quot;UTF-8&quot;)</code></td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>Les deux premières erreurs sont celles du cahier de TP ; les autres viennent de la fiche C3 et des séances précédentes. Les messages d’erreur de R s’affichent en anglais ou en français selon la langue de l’installation. Autre erreur fréquente : appliquer « 9 = non-réponse » à une variable numérique, alors que 9 peut être une vraie valeur (ancienneté, effectif).</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
 <h2>À vous (1 heure)</h2>
@@ -1234,51 +1841,151 @@ Atelier régional PASEC2024 · cours 2 et cours 3
 <tbody>
 <tr class="odd">
 <td>Essentiel</td>
-<td>Complétez les ___ de <code>tp/08_qualite/essentiel/08_qualite.R</code> : retrouvez les 5 anomalies</td>
+<td>Complétez les ___ de <code>tp/08_qualite/essentiel/08_qualite.R</code> : identifiant, question filtrée, plage d’âge, formule des exclusions ; retrouvez les 5 anomalies</td>
 </tr>
 <tr class="even">
 <td>Avancé</td>
-<td>Contrôle automatique de toutes les questions filtrées ; non-réponse par milieu et par pays</td>
+<td><code>tp/08_qualite/avance/</code> : contrôle automatique de toutes les questions filtrées ; non-réponse par niveau, milieu et pays ; effectif efficace avec l’effet de grappe ; part d’exclus qui fait passer la moyenne au-dessus du seuil</td>
 </tr>
 <tr class="odd">
-<td>Tous</td>
-<td>Le rapport de contrôle et le paragraphe « limites » de l’annexe technique</td>
+<td>Pour la note</td>
+<td><code>sorties/rapport_controle_qualite.csv</code>, la section 7 (limites) et le paragraphe « qualité des données » de l’annexe technique</td>
 </tr>
 </tbody>
 </table>
+<aside class="notes">
+<p>Fiche C3 : mesurez la non-réponse des 5 à 7 variables de votre note et testez si elle est liée au score ; examinez les poids de votre pays ; rédigez la section « limites » (3 à 5 lignes). Critères : la population décrite (élèves scolarisés et évalués) est explicite ; la non-réponse des variables clés est mesurée et commentée ; aucune conclusion causale ni comparaison entre cycles sans les chiffres publiés.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
-<h2>Vérifiez</h2>
+<h2>Vérifiez vos résultats : les 5 anomalies</h2>
+<div class="cell">
+<div class="cell-output-display">
 <table class="caption-top">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
 <thead>
 <tr class="header">
-<th>Critère</th>
-<th>✓</th>
+<th style="text-align: left;">Contrôle</th>
+<th style="text-align: right;">Lignes</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Les 5 anomalies sont retrouvées, et une décision est prise pour chacune</td>
-<td>☐</td>
+<td style="text-align: left;">Doublons de ID_TOT</td>
+<td style="text-align: right;">2</td>
 </tr>
 <tr class="even">
-<td>La non-réponse de chaque variable de la note est mesurée</td>
-<td>☐</td>
+<td style="text-align: left;">qe6a_34 renseignée alors que qe6a_33 ≠ Oui</td>
+<td style="text-align: right;">1</td>
 </tr>
 <tr class="odd">
-<td>Répondants et non-répondants sont comparés, avec l’erreur-type</td>
-<td>☐</td>
+<td style="text-align: left;">qe6a_02 hors de [8 ; 18]</td>
+<td style="text-align: right;">1</td>
 </tr>
 <tr class="even">
-<td><code>sorties/rapport_controle_qualite.csv</code> est écrit</td>
-<td>☐</td>
+<td style="text-align: left;">Valeurs différentes dans une même école : qde_19</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">qep_23a hors de [0 ; 150]</td>
+<td style="text-align: right;">20</td>
 </tr>
 </tbody>
 </table>
+</div>
+</div>
+<aside class="notes">
+<p>À projeter à la fin de la séance seulement. Contrôles du corrigé appliqués à la copie (set.seed(8)) : seuls les contrôles qui trouvent une anomalie sont gardés. Les 5 anomalies sont retrouvées. Le doublon compte 2 lignes (les deux copies de l’élève) ; l’effectif aberrant compte autant de lignes que d’élèves dans l’école concernée ; l’incohérence de localisation est comptée en écoles. Jeu simulé.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Vérifiez vos résultats : non-réponse et poids</h2>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<colgroup>
+<col style="width: 61%">
+<col style="width: 38%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Résultat</th>
+<th style="text-align: right;">Jeu simulé</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Anomalies retrouvées dans la copie</td>
+<td style="text-align: right;">5 sur 5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Taux de non-réponse pondéré des 7 variables étudiées</td>
+<td style="text-align: right;">de 2,4 % à 3,9 %</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Écart de score, non-répondants moins répondants à qe6a_16 (p-valeur)</td>
+<td style="text-align: right;">10,1 points (0,32)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Élèves sans questionnaire parents (part pondérée)</td>
+<td style="text-align: right;">12,5 %</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Effectif efficace de Kish par pays</td>
+<td style="text-align: right;">Pays A : 829 ; Pays B : 856 ; Pays C : 794</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Moyenne observée avec 5 % / 10 % / 20 % d’exclus</td>
+<td style="text-align: right;">510,9 / 519,5 / 535,0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<aside class="notes">
+<p>Valeurs calculées par le code sur le jeu simulé (Pays A, B, C) : ce ne sont pas des résultats PASEC. Elles concordent avec le cahier de TP (fiches/resultats_cahier_tp.R : non-réponse de 2,4 % à 3,9 % ; écart de 10,1 points, p = 0,32).</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>À retenir</h2>
+<div class="retenir">
+<ul>
+<li>Refaire les contrôles après <strong>chaque</strong> extraction, jointure ou recodage : doublons, filtres, plages, cohérence dans l’école.</li>
+<li>Distinguer réponse invalide (6), non-réponse (9) et case vide ; mesurer la non-réponse des variables de la note.</li>
+<li>Une non-réponse liée au niveau des élèves <strong>biaise</strong> les résultats : la tester, la décrire.</li>
+<li>Ne jamais corriger une anomalie en silence.</li>
+<li>Les résultats PASEC décrivent les <strong>élèves scolarisés et évalués</strong> : exclusions, absences et enfants hors de l’école restent à garder en tête.</li>
+</ul>
+</div>
 
 </section>
     </div>

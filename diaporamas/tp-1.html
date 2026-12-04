@@ -1053,7 +1053,7 @@ margin-right: 0; }
 
 <section class="quarto-title-block center">
   <h1 class="title">TP 1 · Importer, comprendre et préparer le fichier PASEC2024</h1>
-  <p class="subtitle">Démonstration · lundi 25 janvier 2027, 14 h 00 (A11)</p>
+  <p class="subtitle">Démonstration et pratique · lundi 25 janvier 2027, 14 h 00 – 16 h 00 (A11)</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -1067,18 +1067,208 @@ Atelier régional PASEC2024 · cours 2
 <section class="slide level2">
 <h2>Ce que vous allez faire</h2>
 <ul>
-<li><strong>Importer</strong> le fichier de fin de primaire : une ligne par élève.</li>
-<li><strong>Lire</strong> le dictionnaire : relier une variable à sa question.</li>
-<li><strong>Recoder</strong> les codes 6 (invalide) et 9 (non-réponse), et les questions filtrées.</li>
-<li><strong>Passer</strong> du niveau élève au niveau école sans erreur.</li>
+<li><strong>Importer</strong> le fichier de fin de primaire : une ligne par élève, avec les réponses de son enseignant, de son directeur et de ses parents.</li>
+<li><strong>Lire</strong> les étiquettes et le dictionnaire : relier chaque variable à sa question.</li>
+<li><strong>Recoder</strong> les codes réservés (6 = réponse invalide, 9 = non-réponse) et les cases vides des questions filtrées.</li>
+<li><strong>Créer</strong> les variables d’analyse, puis <strong>passer</strong> du niveau élève au niveau école sans dupliquer d’élèves.</li>
 </ul>
-<p><strong>Production</strong> : <code>data/base_analytique.rds</code> et le tableau de vos variables (annexe technique).</p>
-
+<p><strong>Fiche de consigne A11</strong> · production : <code>data/base_analytique.rds</code> et le <strong>tableau de vos variables</strong>, qui ira dans l’annexe technique (section 8 de la note).</p>
+<aside class="notes">
+<p>Déroulé (fiche A11) : 30 minutes de démonstration avec ce diaporama, puis 1 h 30 de pratique individuelle, avec l’accompagnement des formateurs.</p>
+<p>Scripts : tp-r/tp/01_base, en trois versions : essentiel (code à compléter, ___), avancé (consignes, code à écrire), corrigé (publié après la séance). Ce diaporama suit le corrigé, étape par étape.</p>
+<p>Dans les diaporamas, les fonctions sont appelées depuis le dossier tp-r ; dans vos scripts, ouvrez le projet tp-r.Rproj et écrivez simplement pasec_lire(“eleves”).</p>
+<p>Tous les chiffres de ce diaporama viennent du jeu simulé de l’atelier (Pays A, B et C). Il a la structure, les noms de variables et les codes du fichier PASEC2024 décrit par le dictionnaire officiel, mais ce ne sont pas des résultats PASEC.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
-<h2>1. Un fichier, quatre questionnaires</h2>
+<h2>Où l’on en est : entrées et sorties du TP</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Fichier ou fonction</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Entrée</td>
+<td><code>PASEC2024_6A.dta</code> (jeu simulé : <code>data/simule/</code>)</td>
+<td>Fichier Stata de fin de primaire, une ligne par élève</td>
+</tr>
+<tr class="even">
+<td>Outils</td>
+<td><code>R/pasec_fonctions.R</code>, <code>R/pasec_qualite.R</code></td>
+<td>Lecture, recodage, contrôles de cohérence</td>
+</tr>
+<tr class="odd">
+<td>Sortie</td>
+<td><code>data/base_analytique.rds</code></td>
+<td>Variables d’analyse recodées, indicateurs d’école</td>
+</tr>
+<tr class="even">
+<td>Suite</td>
+<td>TP 2 et TP 3</td>
+<td><code>pasec_base_analytique()</code> relit cette base</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>C’est le premier TP de la semaine. Le matin, A12 a posé les fondements de la pondération ; pendant l’e-campus, le jalon 3 a fait écrire un premier script sur le même jeu simulé.</p>
+<p>Avec les vraies données : définir PASEC_DATA_DIR dans le fichier .Renviron du projet (voir le README de tp-r) ; pasec_lire() prend alors le fichier réel au lieu du jeu simulé, sans autre changement.</p>
+<p>Filet de sécurité : si data/base_analytique.rds n’existe pas, pasec_base_analytique() exécute le corrigé du TP 1. Un participant en retard peut donc commencer le TP 2.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Un fichier, quatre questionnaires</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Bloc</th>
+<th>Préfixe</th>
+<th>Exemples</th>
+<th>Niveau</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Élève</td>
+<td>qe6a_</td>
+<td>qe6a_03 sexe, qe6a_16 faim, qe6a_33 manuel</td>
+<td>élève</td>
+</tr>
+<tr class="even">
+<td>Enseignant</td>
+<td>qep_</td>
+<td>qep_11 ancienneté, qep_14 statut</td>
+<td>classe (une par école)</td>
+</tr>
+<tr class="odd">
+<td>Directeur</td>
+<td>qde_</td>
+<td>qde_10 statut, qde_19 localisation</td>
+<td>école</td>
+</tr>
+<tr class="even">
+<td>Parents</td>
+<td>qp</td>
+<td>qp09 éducation, qp19 niveau de vie perçu</td>
+<td>élève</td>
+</tr>
+<tr class="odd">
+<td>Résultats et poids</td>
+<td>–</td>
+<td>LECT_PV1-5, MATHS_PV1-5, SES, rwgt0-rwgt100</td>
+<td>élève</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>D’après le dictionnaire officiel des variables PASEC2024 : un fichier par niveau, une ligne par élève ; les réponses de l’enseignant, du directeur et des parents sont recopiées sur la ligne de chaque élève. Aucune fusion de fichiers n’est donc nécessaire pour analyser les élèves.</p>
+<p>Identifiants : PAYS (nom du pays), ID_PAYS, ID_STRATE, ID_ECOLE (numéroté dans chaque pays), ID_ELEVE (numéroté dans chaque pays), ID_TOT (identifiant international unique).</p>
+<p>Le jeu simulé garde une sélection de 253 variables du fichier.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Trois sortes de case « manquante »</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Ce que l’on voit</th>
+<th>Ce que cela veut dire</th>
+<th>Traitement</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>6 (96 pour l’âge)</td>
+<td>Réponse invalide : deux cases cochées, réponse illisible</td>
+<td>NA</td>
+</tr>
+<tr class="even">
+<td>9 (99 pour l’âge)</td>
+<td>Non-réponse</td>
+<td>NA</td>
+</tr>
+<tr class="odd">
+<td>Case vide</td>
+<td>Question filtrée : élève non concerné ; ou questionnaire parents non retourné</td>
+<td>NA, ou réponse déduite du filtre (à documenter)</td>
+</tr>
+<tr class="even">
+<td>6 ou 9 dans une variable numérique</td>
+<td>Une vraie valeur : 9 ans d’ancienneté, 6 élèves</td>
+<td>Ne rien changer</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>Règle du dictionnaire PASEC2024 : chaque question a deux codes réservés dont la longueur suit celle des modalités (6 et 9 ; 96 et 99 ; 996 et 999…).</p>
+<p>Le code 7 « non applicable » du manuel de nettoyage n’apparaît pas dans le dictionnaire : une question filtrée est vide pour les élèves non concernés. C’est à vérifier sur les fichiers diffusés (config.R le signale « à vérifier »).</p>
+<p>Message clé : une case vide d’une question filtrée n’est pas une non-réponse. La traiter comme telle exclut des élèves de façon non aléatoire (ici, les élèves sans manuel).</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 1 · Importer et repérer les blocs</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(eleves)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href aria-hidden="true" tabindex="-1"></a>eleves <span class="ot">&lt;-</span> <span class="fu">pasec_lire</span>(<span class="st">&quot;eleves&quot;</span>)</span>
+<span id="cb1-2"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(eleves)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 3600  253</code></pre>
 </div>
@@ -1090,64 +1280,567 @@ Atelier régional PASEC2024 · cours 2
    65    13     9     6 </code></pre>
 </div>
 </div>
-
+<aside class="notes">
+<p>À montrer : la console indique « utilisation du jeu SIMULÉ » quand le fichier réel est absent.</p>
+<p>Lecture : 3 600 lignes (une par élève) et 253 colonnes. Le corrigé classe toutes les variables par bloc avec dplyr::case_when() : questionnaires, scores (45 valeurs plausibles avec les sous-scores), poids (rwgt0 et 100 répliques), indices, identifiants.</p>
+<p>Question à la salle : pourquoi 101 variables de poids ? Réponse : le poids final rwgt0 et les 100 poids de réplication JK2, utilisés au TP 2 pour les erreurs-types.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
-<h2>2. Une question filtrée</h2>
+<h2>Étape 1 bis · Identifiants : qui est unique ?</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href aria-hidden="true" tabindex="-1"></a>dplyr<span class="sc">::</span><span class="fu">count</span>(eleves,</span>
-<span id="cb5-2"><a href aria-hidden="true" tabindex="-1"></a>             <span class="at">qe6a_33 =</span> <span class="fu">as.numeric</span>(qe6a_33),</span>
-<span id="cb5-3"><a href aria-hidden="true" tabindex="-1"></a>              <span class="at">qe6a_34 =</span> <span class="fu">as.numeric</span>(qe6a_34))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">anyDuplicated</span>(eleves<span class="sc">$</span>ID_TOT) <span class="sc">==</span> <span class="dv">0</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">anyDuplicated</span>(eleves<span class="sc">$</span>ID_ELEVE) <span class="sc">==</span> <span class="dv">0</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] FALSE</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">range</span>(eleves<span class="sc">$</span>ID_ECOLE)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1]  1 60</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href aria-hidden="true" tabindex="-1"></a>ecoles <span class="ot">&lt;-</span> <span class="fu">pasec_lire</span>(<span class="st">&quot;ecoles&quot;</span>)</span>
+<span id="cb11-2"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(ecoles)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 180</code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>Lecture : ID_TOT est unique sur toute la base ; ID_ELEVE ne l’est pas, car il est numéroté dans chaque pays. ID_ECOLE va de 1 à 60 dans chaque pays : 60 numéros pour 180 écoles. Une école s’identifie donc par le couple ID_PAYS + ID_ECOLE, un élève par ID_TOT (ou ID_PAYS + ID_ELEVE).</p>
+<p>pasec_lire(“ecoles”) renvoie une ligne par école (identifiants, strate, questions qde_ et indices d’école).</p>
+<p>Dans le jeu simulé, chaque école compte 20 élèves évalués ; dans PASEC2024, au plus 28 élèves sont tirés dans une classe par école.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 2 · Lire les étiquettes</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href aria-hidden="true" tabindex="-1"></a>labelled<span class="sc">::</span><span class="fu">look_for</span>(eleves, <span class="st">&quot;manuel&quot;</span>)<span class="sc">$</span>variable</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] &quot;qe6a_33&quot; &quot;qe6a_35&quot; &quot;qep_24&quot; </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href aria-hidden="true" tabindex="-1"></a>labelled<span class="sc">::</span><span class="fu">var_label</span>(eleves<span class="sc">$</span>qe6a_33)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] &quot;As-tu un manuel de lecture ou de français en classe ?&quot;</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href aria-hidden="true" tabindex="-1"></a>labelled<span class="sc">::</span><span class="fu">val_labels</span>(eleves<span class="sc">$</span>qe6a_33)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>             Oui              Non Réponse invalide 
+               1                2                6 
+     Non réponse 
+               9 </code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>labelled::look_for() cherche un mot dans les noms et les libellés des variables. Dans RStudio, look_for(eleves, “manuel”) affiche aussi les modalités ; View(eleves) montre les libellés sous les noms de colonnes.</p>
+<p>Lecture : les modalités sont des codes numériques étiquetés ; 6 (réponse invalide) et 9 (non-réponse) figurent dans les étiquettes. C’est là que pasec_recoder_manquants() les lit.</p>
+<p>Consigne A11 : retrouvez de cette façon les 5 à 10 variables de votre note de cadrage, et vérifiez leur libellé dans le dictionnaire officiel et le questionnaire.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 2 bis · Une question filtrée</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href aria-hidden="true" tabindex="-1"></a>eleves <span class="sc">|&gt;</span></span>
+<span id="cb19-2"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">count</span>(</span>
+<span id="cb19-3"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">qe6a_33 =</span> haven<span class="sc">::</span><span class="fu">as_factor</span>(qe6a_33),</span>
+<span id="cb19-4"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">qe6a_34 =</span> haven<span class="sc">::</span><span class="fu">as_factor</span>(qe6a_34))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 3
+  qe6a_33          qe6a_34     n
+  &lt;fct&gt;            &lt;fct&gt;   &lt;int&gt;
+1 Oui              Oui       887
+2 Oui              Non      1138
+3 Non              &lt;NA&gt;     1476
+4 Réponse invalide &lt;NA&gt;       18
+5 Non réponse      &lt;NA&gt;       81</code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>qe6a_34 (« Si oui, peux-tu le ramener le soir à la maison ? ») n’est posée qu’aux élèves qui ont un manuel (qe6a_33 = Oui).</p>
+<p>Lecture : les élèves sans manuel (Non) ont une case vide à qe6a_34 : ils n’étaient pas concernés. Ceux dont la réponse à qe6a_33 manque (6 ou 9) ont aussi une case vide : pour eux, on ne peut rien déduire.</p>
+<p>Au total, 43,8 % des élèves ont une case vide à qe6a_34. Une analyse qui les traiterait comme des non-réponses perdrait presque la moitié de l’échantillon, et pas au hasard.</p>
+<p>Le parcours avancé (A2) automatise ce contrôle pour toutes les questions filtrées avec pasec_controle_filtre().</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 3 · Les codes réservés dépendent de la variable</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_codes_reserves</span>(eleves<span class="sc">$</span>qe6a_03)  <span class="co"># sexe</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 6 9</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_codes_reserves</span>(eleves<span class="sc">$</span>qe6a_02)  <span class="co"># âge</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 96 99</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_codes_reserves</span>(eleves<span class="sc">$</span>qep_11)   <span class="co"># ancienneté</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>numeric(0)</code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>pasec_codes_reserves() lit les codes dans les étiquettes de chaque variable : 6 et 9 pour des modalités à un chiffre, 96 et 99 pour l’âge de l’élève (deux chiffres).</p>
+<p>qep_11 (années d’ancienneté de l’enseignant dans l’école) est une variable numérique sans étiquette : aucun code réservé. 6 ou 9 ans d’ancienneté sont de vraies valeurs, et la fonction ne les touche pas.</p>
+<p>Piège classique : écrire « x[x == 9] &lt;- NA » sur toutes les variables. On efface alors de vraies valeurs dans les variables numériques.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 3 bis · Recoder une question filtrée</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href aria-hidden="true" tabindex="-1"></a>eleves_r <span class="ot">&lt;-</span> eleves <span class="sc">|&gt;</span></span>
+<span id="cb27-2"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">qe6a_34 =</span> <span class="fu">pasec_recoder_manquants</span>(</span>
+<span id="cb27-3"><a href aria-hidden="true" tabindex="-1"></a>    qe6a_34, <span class="at">si_vide =</span> <span class="dv">2</span>, <span class="at">filtre =</span> qe6a_33 <span class="sc">==</span> <span class="dv">2</span>))</span>
+<span id="cb27-4"><a href aria-hidden="true" tabindex="-1"></a>dplyr<span class="sc">::</span><span class="fu">count</span>(eleves_r,</span>
+<span id="cb27-5"><a href aria-hidden="true" tabindex="-1"></a>             <span class="at">qe6a_33 =</span> <span class="fu">as.numeric</span>(qe6a_33), qe6a_34)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 5 × 3
   qe6a_33 qe6a_34     n
     &lt;dbl&gt;   &lt;dbl&gt; &lt;int&gt;
 1       1       1   887
 2       1       2  1138
-3       2      NA  1476
+3       2       2  1476
 4       6      NA    18
 5       9      NA    81</code></pre>
 </div>
 </div>
-
+<aside class="notes">
+<p>Choix de l’atelier, à écrire dans l’annexe technique : un élève sans manuel (qe6a_33 = 2) ne peut pas ramener de manuel à la maison ; on lui donne la réponse « Non » (2).</p>
+<p>si_vide = la valeur donnée aux cases vides ; filtre = la condition qui désigne les élèves NON concernés. Les élèves dont qe6a_33 vaut 6 ou 9 restent NA à qe6a_34 : on ne sait pas s’ils étaient concernés.</p>
+<p>Lecture : il reste 99 NA à qe6a_34, contre 1575 cases vides avant recodage.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
-<h2>3. Recoder</h2>
+<h2>Étape 3 ter · Recoder toutes les variables catégorielles</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href aria-hidden="true" tabindex="-1"></a>eleves <span class="ot">&lt;-</span> eleves <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
-<span id="cb7-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">manuel_maison =</span> <span class="fu">pasec_recoder_manquants</span>(</span>
-<span id="cb7-3"><a href aria-hidden="true" tabindex="-1"></a>    qe6a_34, <span class="at">si_vide =</span> <span class="dv">2</span>,     <span class="co"># « non »</span></span>
-<span id="cb7-4"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">filtre =</span> qe6a_33 <span class="sc">==</span> <span class="dv">2</span>))   <span class="co"># sans manuel</span></span>
-<span id="cb7-5"><a href aria-hidden="true" tabindex="-1"></a>dplyr<span class="sc">::</span><span class="fu">count</span>(eleves, manuel_maison)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 3 × 2
-  manuel_maison     n
-          &lt;dbl&gt; &lt;int&gt;
-1             1   887
-2             2  2614
-3            NA    99</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href aria-hidden="true" tabindex="-1"></a>eleves_r <span class="ot">&lt;-</span> eleves <span class="sc">|&gt;</span></span>
+<span id="cb29-2"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb29-3"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">qe6a_34 =</span> <span class="fu">pasec_recoder_manquants</span>(qe6a_34,</span>
+<span id="cb29-4"><a href aria-hidden="true" tabindex="-1"></a>      <span class="at">si_vide =</span> <span class="dv">2</span>, <span class="at">filtre =</span> qe6a_33 <span class="sc">==</span> <span class="dv">2</span>),</span>
+<span id="cb29-5"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">qe6a_36 =</span> <span class="fu">pasec_recoder_manquants</span>(qe6a_36,</span>
+<span id="cb29-6"><a href aria-hidden="true" tabindex="-1"></a>      <span class="at">si_vide =</span> <span class="dv">2</span>, <span class="at">filtre =</span> qe6a_35 <span class="sc">==</span> <span class="dv">2</span>),</span>
+<span id="cb29-7"><a href aria-hidden="true" tabindex="-1"></a>    dplyr<span class="sc">::</span><span class="fu">across</span>(</span>
+<span id="cb29-8"><a href aria-hidden="true" tabindex="-1"></a>      <span class="fu">c</span>(dplyr<span class="sc">::</span><span class="fu">matches</span>(<span class="st">&quot;^(qe6a_|qep_|qde_|qp)&quot;</span>),</span>
+<span id="cb29-9"><a href aria-hidden="true" tabindex="-1"></a>        <span class="sc">-</span>qe6a_34, <span class="sc">-</span>qe6a_36),</span>
+<span id="cb29-10"><a href aria-hidden="true" tabindex="-1"></a>      \(x) <span class="fu">pasec_recoder_manquants</span>(x)))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</div>
-
+<aside class="notes">
+<p>Même logique pour qe6a_36 (« peux-tu ramener le manuel de mathématiques ? », filtrée par qe6a_35).</p>
+<p>Toutes les autres variables des quatre questionnaires passent par pasec_recoder_manquants(), qui remplace par NA les codes lus dans leurs étiquettes et laisse intactes les variables numériques sans étiquette.</p>
+<p>Le corrigé écrit la sélection avec dplyr::starts_with() pour chaque préfixe ; dplyr::matches() avec une expression régulière donne la même sélection.</p>
+<p>Après recodage, les variables sont numériques (les étiquettes sont retirées) : gardez le dictionnaire à portée de main.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
-<h2>4. Passer au niveau école</h2>
+<h2>Étape 3 quater · Vérifier le recodage</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href aria-hidden="true" tabindex="-1"></a>ecoles <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">distinct</span>(eleves,</span>
-<span id="cb9-2"><a href aria-hidden="true" tabindex="-1"></a>                          ID_PAYS, ID_ECOLE,</span>
-<span id="cb9-3"><a href aria-hidden="true" tabindex="-1"></a>                   <span class="at">.keep_all =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb9-4"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">ecoles =</span> <span class="fu">nrow</span>(ecoles),</span>
-<span id="cb9-5"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">numeros_differents =</span></span>
-<span id="cb9-6"><a href aria-hidden="true" tabindex="-1"></a>    dplyr<span class="sc">::</span><span class="fu">n_distinct</span>(eleves<span class="sc">$</span>ID_ECOLE))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href aria-hidden="true" tabindex="-1"></a>qe6a <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">select</span>(eleves_r,</span>
+<span id="cb30-2"><a href aria-hidden="true" tabindex="-1"></a>                      dplyr<span class="sc">::</span><span class="fu">starts_with</span>(<span class="st">&quot;qe6a_&quot;</span>))</span>
+<span id="cb30-3"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">sapply</span>(qe6a, \(x) <span class="fu">sum</span>(x <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">6</span>, <span class="dv">9</span>, <span class="dv">96</span>, <span class="dv">99</span>))))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>            ecoles numeros_differents 
-               180                 60 </code></pre>
+<pre><code>[1] 0</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href aria-hidden="true" tabindex="-1"></a>taux_na <span class="ot">&lt;-</span> <span class="fu">sapply</span>(qe6a, \(x) <span class="fu">mean</span>(<span class="fu">is.na</span>(x)))</span>
+<span id="cb32-2"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(utils<span class="sc">::</span><span class="fu">head</span>(<span class="fu">sort</span>(taux_na, <span class="at">decreasing =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb32-3"><a href aria-hidden="true" tabindex="-1"></a>                  <span class="dv">7</span>), <span class="dv">2</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>qe6a_07_1 qe6a_07_2 qe6a_07_3 qe6a_07_4   qe6a_38   qe6a_40 
+     0.67      0.67      0.67      0.67      0.48      0.39 
+  qe6a_18 
+     0.33 </code></pre>
 </div>
 </div>
-
+<aside class="notes">
+<p>Premier contrôle : il ne reste aucun code réservé dans les variables de l’élève (l’âge, entre 8 et 29 ans dans le jeu simulé, ne contient ni 96 ni 99).</p>
+<p>Second contrôle : la part de NA par variable. En tête viennent les questions filtrées (qe6a_07_*, qe6a_38, qe6a_40, qe6a_18), vides pour les élèves non concernés. Ce n’est pas un problème de qualité des données, mais il faut savoir quelle population répond à chaque question.</p>
+<p>Ces taux sont non pondérés : ils décrivent l’échantillon. Le taux de non-réponse pondéré se calcule au TP 8 (pasec_taux_nr()).</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
-<h2>À vous (1 h 20)</h2>
+<h2>Étape 4 · Variables binaires : garder les NA</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href aria-hidden="true" tabindex="-1"></a>oui <span class="ot">&lt;-</span> \(x) dplyr<span class="sc">::</span><span class="fu">if_else</span>(x <span class="sc">==</span> <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
+<span id="cb34-2"><a href aria-hidden="true" tabindex="-1"></a>souvent <span class="ot">&lt;-</span> \(x) dplyr<span class="sc">::</span><span class="fu">if_else</span>(<span class="fu">is.na</span>(x), <span class="cn">NA_real_</span>,</span>
+<span id="cb34-3"><a href aria-hidden="true" tabindex="-1"></a>                               <span class="fu">as.numeric</span>(x <span class="sc">%in%</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>))</span>
+<span id="cb34-4"><a href aria-hidden="true" tabindex="-1"></a>base1 <span class="ot">&lt;-</span> eleves_r <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb34-5"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">fille =</span> <span class="fu">oui</span>(qe6a_03 <span class="sc">==</span> <span class="dv">2</span>),</span>
+<span id="cb34-6"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">faim_souvent =</span> <span class="fu">souvent</span>(qe6a_16),</span>
+<span id="cb34-7"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">faim_piege =</span> <span class="fu">as.numeric</span>(qe6a_16 <span class="sc">%in%</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>))</span>
+<span id="cb34-8"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">c</span>(</span>
+<span id="cb34-9"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">juste =</span> <span class="fu">mean</span>(base1<span class="sc">$</span>faim_souvent, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb34-10"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">piege =</span> <span class="fu">mean</span>(base1<span class="sc">$</span>faim_piege)), <span class="dv">1</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>juste piege 
+ 30.1  29.1 </code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>qe6a_16 : « Est-ce qu’il t’arrive d’avoir faim en classe ? » (1 toujours, 2 souvent, c’est-à-dire 3 ou 4 fois par semaine, 3 parfois, 4 jamais). faim_souvent vaut 1 pour « toujours » ou « souvent ».</p>
+<p>Le piège : x %in% 1:2 renvoie FALSE pour un NA. Les élèves sans réponse sont alors comptés comme « n’ont pas faim » et la proportion est faussée. dplyr::if_else(is.na(x), NA_real_, …) garde les NA.</p>
+<p>Ces deux pourcentages sont non pondérés (part de l’échantillon) : ils servent seulement à montrer le piège. Les estimations pondérées commencent au TP 2.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 4 bis · Regrouper le milieu (qde_19)</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href aria-hidden="true" tabindex="-1"></a>base1 <span class="ot">&lt;-</span> base1 <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb36-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">milieu =</span> <span class="fu">factor</span>(dplyr<span class="sc">::</span><span class="fu">case_when</span>(</span>
+<span id="cb36-3"><a href aria-hidden="true" tabindex="-1"></a>    qde_19 <span class="sc">==</span> <span class="dv">1</span> <span class="sc">~</span> <span class="st">&quot;Urbain&quot;</span>,</span>
+<span id="cb36-4"><a href aria-hidden="true" tabindex="-1"></a>    qde_19 <span class="sc">==</span> <span class="dv">2</span> <span class="sc">~</span> <span class="st">&quot;Semi-urbain&quot;</span>,</span>
+<span id="cb36-5"><a href aria-hidden="true" tabindex="-1"></a>    qde_19 <span class="sc">%in%</span> <span class="dv">3</span><span class="sc">:</span><span class="dv">4</span> <span class="sc">~</span> <span class="st">&quot;Rural&quot;</span>),</span>
+<span id="cb36-6"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;Urbain&quot;</span>, <span class="st">&quot;Semi-urbain&quot;</span>, <span class="st">&quot;Rural&quot;</span>)))</span>
+<span id="cb36-7"><a href aria-hidden="true" tabindex="-1"></a>dplyr<span class="sc">::</span><span class="fu">count</span>(base1, qde_19, milieu)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 3
+  qde_19 milieu          n
+   &lt;dbl&gt; &lt;fct&gt;       &lt;int&gt;
+1      1 Urbain       1200
+2      2 Semi-urbain   840
+3      3 Rural         540
+4      4 Rural        1020</code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>qde_19 (« Votre école est située dans… ? ») a 4 modalités : une ville ; une banlieue de grande ville ; un grand village (plusieurs centaines de concessions) ; un petit village (plusieurs dizaines de concessions ou campements).</p>
+<p>Choix de l’atelier, à documenter : ville = urbain, banlieue de grande ville = semi-urbain, grand ou petit village = rural. Un autre regroupement est défendable : l’important est de l’écrire et de le garder dans toute la note.</p>
+<p>Toujours croiser l’ancienne et la nouvelle variable (dplyr::count) pour vérifier le recodage.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Le tableau de vos variables (annexe technique)</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Question (code PASEC2024)</th>
+<th>Filtre</th>
+<th>Recodage retenu</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>fille</td>
+<td>« Es-tu ? » (qe6a_03)</td>
+<td>–</td>
+<td>1 si fille, 0 si garçon</td>
+</tr>
+<tr class="even">
+<td>prescolaire</td>
+<td>Pré-primaire (qe6a_06)</td>
+<td>–</td>
+<td>1 si oui ; 6 et 9 en NA</td>
+</tr>
+<tr class="odd">
+<td>faim_souvent</td>
+<td>Faim en classe (qe6a_16)</td>
+<td>–</td>
+<td>1 si toujours ou souvent</td>
+</tr>
+<tr class="even">
+<td>manuel_maison</td>
+<td>Ramener le manuel (qe6a_34)</td>
+<td>qe6a_33 = Oui</td>
+<td>Sans manuel : « non »</td>
+</tr>
+<tr class="odd">
+<td>milieu</td>
+<td>Localisation de l’école (qde_19)</td>
+<td>–</td>
+<td>4 modalités en 3 milieux</td>
+</tr>
+<tr class="even">
+<td>ens_anciennete</td>
+<td>Années dans l’école (qep_11)</td>
+<td>–</td>
+<td>Aucun : variable numérique</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>C’est la production attendue de A11 pour vos 5 à 10 variables : code PASEC2024, question, modalités, filtre, recodage retenu. Ce tableau ira dans l’annexe technique de la note (section 8).</p>
+<p>Le corrigé crée une vingtaine de variables d’analyse : fille, age, prescolaire, redouble, francais_souvent, faim_souvent, livre_lecture, manuel_maison, ens_statut, taille_classe, statut_ecole, milieu, cantine, parent_repond, etc.</p>
+<p>Critère de la fiche A11 : chaque recodage est justifié par le questionnaire.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 5 · Les réponses du directeur sont recopiées</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_controle_coherence_ecole</span>(eleves,</span>
+<span id="cb38-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">&quot;qde_10&quot;</span>, <span class="st">&quot;qde_19&quot;</span>, <span class="st">&quot;qde_101&quot;</span>,</span>
+<span id="cb38-3"><a href aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;qep_01&quot;</span>, <span class="st">&quot;qep_14&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb38-4"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">variable =</span> <span class="fu">sub</span>(<span class="st">&quot;.*: &quot;</span>, <span class="st">&quot;&quot;</span>,</span>
+<span id="cb38-5"><a href aria-hidden="true" tabindex="-1"></a>                               controle)) <span class="sc">|&gt;</span></span>
+<span id="cb38-6"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(variable, lignes)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 2
+  variable lignes
+  &lt;chr&gt;     &lt;int&gt;
+1 qde_10        0
+2 qde_19        0
+3 qde_101       0
+4 qep_01        0
+5 qep_14        0</code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>Les réponses du directeur (qde_) et de l’enseignant (qep_) sont recopiées sur la ligne de chaque élève de l’école. Elles doivent donc être identiques pour tous les élèves d’une même école.</p>
+<p>Lecture : la colonne lignes donne le nombre d’écoles où la variable prend plusieurs valeurs. 0 partout = correct.</p>
+<p>Pour décrire les ÉCOLES (et non les élèves), on garde une ligne par école : pasec_lire(“ecoles”), ou dplyr::distinct(eleves, ID_PAYS, ID_ECOLE, .keep_all = TRUE).</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Étape 5 bis · Rattacher un indicateur d’école</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href aria-hidden="true" tabindex="-1"></a>indic_ecole <span class="ot">&lt;-</span> base1 <span class="sc">|&gt;</span></span>
+<span id="cb40-2"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">group_by</span>(ID_PAYS, ID_ECOLE) <span class="sc">|&gt;</span></span>
+<span id="cb40-3"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">summarise</span>(<span class="at">part_faim_ecole =</span></span>
+<span id="cb40-4"><a href aria-hidden="true" tabindex="-1"></a>      <span class="fu">mean</span>(faim_souvent, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb40-5"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>)</span>
+<span id="cb40-6"><a href aria-hidden="true" tabindex="-1"></a>base1 <span class="ot">&lt;-</span> base1 <span class="sc">|&gt;</span></span>
+<span id="cb40-7"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">left_join</span>(indic_ecole,</span>
+<span id="cb40-8"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;ID_PAYS&quot;</span>, <span class="st">&quot;ID_ECOLE&quot;</span>),</span>
+<span id="cb40-9"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">relationship =</span> <span class="st">&quot;many-to-one&quot;</span>)</span>
+<span id="cb40-10"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(base1) <span class="sc">==</span> <span class="fu">nrow</span>(eleves))</span>
+<span id="cb40-11"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">eleves =</span> <span class="fu">nrow</span>(eleves), <span class="at">base =</span> <span class="fu">nrow</span>(base1))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>eleves   base 
+  3600   3600 </code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>On calcule un indicateur par école (part des élèves qui ont souvent faim), puis on le rattache à chaque élève. La clé de jointure est le COUPLE ID_PAYS + ID_ECOLE.</p>
+<p>Le piège : joindre par ID_ECOLE seul. L’école n° 12 existe dans les trois pays ; chaque élève reçoit alors trois lignes : 10 800 lignes au lieu de 3 600. dplyr signale une relation « many-to-many » par un simple avertissement, facile à ignorer.</p>
+<p>Deux protections : relationship = “many-to-one” fait échouer la jointure fausse (message « Each row in <code>x</code> must match at most 1 row in <code>y</code> ») ; stopifnot() arrête le script si le nombre d’élèves a changé. Critère de la fiche A11 : le nombre d’élèves est identique avant et après toute jointure.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Sauvegarder et documenter</h2>
+<ul>
+<li><strong>Sauvegarder</strong> : <code>saveRDS(base, &quot;data/base_analytique.rds&quot;)</code> ; la base du corrigé compte 3 600 élèves et 276 variables.</li>
+<li><strong>Écrire</strong> dans l’annexe technique, par exemple :
+<ul>
+<li>« Les codes 6 (réponse invalide) et 9 (non-réponse) ont été traités comme des valeurs manquantes. »</li>
+<li>« Pour les élèves sans manuel, la question qe6a_34 est sans objet : ils ont été classés “ne peut pas ramener le manuel”. »</li>
+<li>« Le milieu regroupe les quatre modalités de qde_19 en trois catégories : urbain, semi-urbain, rural. »</li>
+</ul></li>
+</ul>
+<aside class="notes">
+<p>Ces choix ne figurent pas dans le corps de la note destiné aux décideurs, mais ils conditionnent tous les chiffres. Un lecteur technique (équipe PASEC, direction de la planification) doit pouvoir refaire les calculs à partir de l’annexe.</p>
+<p>Indiquer aussi, pour chaque variable de la note, la part de réponses manquantes ; si elle est élevée, le dire dans le texte (TP 8 et cours 3).</p>
+<p>La base est relue par les TP 2 et 3 avec pasec_base_analytique().</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>Erreurs fréquentes</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Message ou symptôme</th>
+<th>Cause</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>cannot open file &#39;R/pasec_fonctions.R&#39;</code></td>
+<td>Le projet tp-r n’est pas ouvert</td>
+<td>Ouvrir <code>tp-r.Rproj</code>, puis relancer</td>
+</tr>
+<tr class="even">
+<td><code>could not find function &quot;pasec_lire&quot;</code></td>
+<td>La ligne <code>source(...)</code> n’a pas été exécutée</td>
+<td>Exécuter le script depuis le début</td>
+</tr>
+<tr class="odd">
+<td><code>unexpected input</code></td>
+<td>Un <code>___</code> n’a pas été complété</td>
+<td>Remplacer chaque <code>___</code></td>
+</tr>
+<tr class="even">
+<td><code>Each row in x must match at most 1 row in y</code></td>
+<td>Jointure par <code>ID_ECOLE</code> seul</td>
+<td><code>by = c(&quot;ID_PAYS&quot;, &quot;ID_ECOLE&quot;)</code></td>
+</tr>
+<tr class="odd">
+<td>Le nombre d’élèves triple après une jointure</td>
+<td>Même cause, sans <code>relationship</code></td>
+<td>Même solution ; <code>stopifnot()</code></td>
+</tr>
+<tr class="even">
+<td>9 ans d’ancienneté devenus NA</td>
+<td>Code 9 appliqué à une variable numérique</td>
+<td>Laisser la fonction de recodage lire les étiquettes (étape 3)</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>Les messages sont ceux d’un R en anglais. Dans un R en français, « could not find function » devient « impossible de trouver la fonction ».</p>
+<p>Erreurs fréquentes notées dans le cahier de TP : appliquer « 9 = non-réponse » à une variable numérique ; joindre par ID_ECOLE seul. À ajouter : traiter la case vide d’une question filtrée comme une non-réponse (fiche A11, pièges).</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>À vous (1 h 30)</h2>
 <table class="caption-top">
 <colgroup>
 <col style="width: 50%">
@@ -1162,47 +1855,110 @@ Atelier régional PASEC2024 · cours 2
 <tbody>
 <tr class="odd">
 <td>Essentiel</td>
-<td>Complétez les ___ de <code>tp/01_base/essentiel/01_base.R</code></td>
+<td>Complétez les <code>___</code> de <code>tp/01_base/essentiel/01_base.R</code>, puis exécutez ligne par ligne (Ctrl + Entrée)</td>
 </tr>
 <tr class="even">
 <td>Avancé</td>
-<td>Fonction <code>dictionnaire()</code> ; contrôle automatique des questions filtrées ; questionnaire parents</td>
+<td><code>tp/01_base/avance</code> : fonction <code>dictionnaire()</code> ; contrôle de toutes les questions filtrées ; redoublement et âge ; table des écoles ; questionnaire parents non retourné</td>
 </tr>
 <tr class="odd">
-<td>Tous</td>
-<td>Le tableau de vos 5 à 10 variables : code, question, modalités, filtre, recodage</td>
+<td>Pour la note</td>
+<td>Le tableau de vos 5 à 10 variables : code, question, modalités, filtre, recodage retenu</td>
 </tr>
 </tbody>
 </table>
+<aside class="notes">
+<p>Questions du cahier de TP, à reprendre en fin de séance :</p>
+<ol type="1">
+<li><p>Pourquoi la case vide de qe6a_34 ne doit-elle pas être traitée comme une non-réponse ? Parce que l’élève n’était pas concerné (pas de manuel) : ce n’est pas une information manquante, et l’exclure retirerait de l’analyse les élèves sans manuel.</p></li>
+<li><p>Pourquoi une école doit-elle être identifiée par ID_PAYS et ID_ECOLE ? Parce que les écoles sont numérotées dans chaque pays : le même numéro désigne trois écoles différentes dans le jeu simulé.</p></li>
+</ol>
+<p>Parcours avancé, A5 : 12,9 % des élèves n’ont de réponse ni à qp09 ni à qp19 (jeu simulé). Comparer leurs scores à ceux des autres avant d’utiliser qp09 dans une analyse.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
-<h2>Vérifiez</h2>
+<h2>Vérifiez vos résultats</h2>
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top">
+<colgroup>
+<col style="width: 55%">
+<col style="width: 44%">
+</colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Contrôle</th>
-<th style="text-align: left;">Jeu simulé</th>
+<th style="text-align: right;">Jeu simulé</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">Élèves, écoles, pays</td>
-<td style="text-align: left;">3600 élèves, 180 écoles, 3 pays</td>
+<td style="text-align: left;">Élèves, écoles, pays, variables du fichier</td>
+<td style="text-align: right;">3 600 élèves, 180 écoles, 3 pays, 253 variables</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Élèves avec une case vide à qe6a_34</td>
-<td style="text-align: left;">43,8 %</td>
+<td style="text-align: left;">Élèves avec une case vide à qe6a_34 (avant recodage)</td>
+<td style="text-align: right;">43,8 %</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Élèves après une jointure</td>
-<td style="text-align: left;">3600 (inchangé)</td>
+<td style="text-align: left;">Élèves avec un code 6 ou 9 à qe6a_33</td>
+<td style="text-align: right;">99</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Codes 6, 9, 96, 99 restant dans les variables qe6a_</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Écoles où une réponse du directeur ou de l’enseignant varie</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Élèves après la jointure par ID_PAYS + ID_ECOLE</td>
+<td style="text-align: right;">3 600 (inchangé)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Lignes après une jointure par ID_ECOLE seul (erreur)</td>
+<td style="text-align: right;">10 800</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
+<aside class="notes">
+<p>Valeurs calculées par le code sur le jeu simulé (Données simulées de l’atelier : ce ne sont pas des résultats PASEC.). Avec le fichier réel de votre pays, les nombres changent, mais les contrôles restent les mêmes : zéro code réservé, zéro incohérence entre élèves d’une même école, nombre d’élèves inchangé.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>À retenir</h2>
+<div class="retenir">
+<ol type="1">
+<li><strong>Lire le dictionnaire avant de coder</strong> : un filtre change le sens d’une case vide.</li>
+<li><strong>6 (réponse invalide) et 9 (non-réponse) → NA</strong> ; une case vide signale un élève non concerné ; 9 ans d’ancienneté est une vraie valeur.</li>
+<li><strong>Une école = ID_PAYS + ID_ECOLE</strong> ; vérifier le nombre d’élèves après chaque jointure.</li>
+<li><strong>Chaque recodage est écrit</strong> dans l’annexe technique.</li>
+</ol>
+</div>
+<p><strong>Suite</strong> : TP 2, poids, valeurs plausibles et erreurs-types (mardi 26, 9 h 30).</p>
 
 </section>
     </div>
