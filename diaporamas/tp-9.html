@@ -1470,7 +1470,7 @@ display:block!important;
 <h2>Étape 5. Tableau 3 : les élèves d’un pays</h2>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href aria-hidden="true" tabindex="-1"></a>plan_sen <span class="ot">&lt;-</span> <span class="fu">pasec_design_lin</span>(</span>
-<span id="cb9-2"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(base, ID_PAYS <span class="sc">==</span> <span class="st">&quot;SEN&quot;</span>))</span>
+<span id="cb9-2"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(base, PAYS <span class="sc">==</span> <span class="st">&quot;SENEGAL&quot;</span>))</span>
 <span id="cb9-3"><a href aria-hidden="true" tabindex="-1"></a>tab3 <span class="ot">&lt;-</span> gtsummary<span class="sc">::</span><span class="fu">tbl_svysummary</span>(plan_sen,</span>
 <span id="cb9-4"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">by =</span> milieu,</span>
 <span id="cb9-5"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">include =</span> <span class="fu">c</span>(sexe, preprimaire, livres, SES),</span>
