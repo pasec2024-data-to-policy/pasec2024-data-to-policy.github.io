@@ -1229,18 +1229,19 @@ display:block!important;
 <span id="cb1-2"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
 <span id="cb1-3"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">sexe =</span> <span class="fu">factor</span>(<span class="fu">pasec_recoder_manquants</span>(qe6a_03),</span>
 <span id="cb1-4"><a href aria-hidden="true" tabindex="-1"></a>                  <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="fu">c</span>(<span class="st">&quot;Garçons&quot;</span>, <span class="st">&quot;Filles&quot;</span>)),</span>
-<span id="cb1-5"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">milieu =</span> <span class="fu">factor</span>(<span class="fu">ifelse</span>(qde_19 <span class="sc">%in%</span> <span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>, <span class="dv">2</span>, <span class="dv">1</span>),</span>
-<span id="cb1-6"><a href aria-hidden="true" tabindex="-1"></a>                    <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="fu">c</span>(<span class="st">&quot;Urbain&quot;</span>, <span class="st">&quot;Rural&quot;</span>)))</span>
-<span id="cb1-7"><a href aria-hidden="true" tabindex="-1"></a>plan <span class="ot">&lt;-</span> <span class="fu">pasec_design</span>(base)</span>
-<span id="cb1-8"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">eleves =</span> <span class="fu">nrow</span>(base),</span>
-<span id="cb1-9"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">pays =</span> dplyr<span class="sc">::</span><span class="fu">n_distinct</span>(base<span class="sc">$</span>ID_PAYS))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-5"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">milieu =</span> <span class="fu">factor</span>(dplyr<span class="sc">::</span><span class="fu">case_when</span>(</span>
+<span id="cb1-6"><a href aria-hidden="true" tabindex="-1"></a>      qde_19 <span class="sc">%in%</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span> <span class="sc">~</span> <span class="st">&quot;Urbain&quot;</span>, qde_19 <span class="sc">%in%</span> <span class="dv">3</span><span class="sc">:</span><span class="dv">4</span> <span class="sc">~</span> <span class="st">&quot;Rural&quot;</span>),</span>
+<span id="cb1-7"><a href aria-hidden="true" tabindex="-1"></a>      <span class="fu">c</span>(<span class="st">&quot;Urbain&quot;</span>, <span class="st">&quot;Rural&quot;</span>)))</span>
+<span id="cb1-8"><a href aria-hidden="true" tabindex="-1"></a>plan <span class="ot">&lt;-</span> <span class="fu">pasec_design</span>(base)</span>
+<span id="cb1-9"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">eleves =</span> <span class="fu">nrow</span>(base),</span>
+<span id="cb1-10"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">pays =</span> dplyr<span class="sc">::</span><span class="fu">n_distinct</span>(base<span class="sc">$</span>ID_PAYS))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>eleves   pays 
  12800     16 </code></pre>
 </div>
 </div>
 <aside class="notes">
-<p>pasec_recoder_manquants() met les codes 6 et 9 à NA. Le milieu regroupe les modalités 3 et 4 de qde_19 (localisation de l’école) en « Rural » ; les autres en « Urbain ». Le script crée aussi preprimaire (qe6a_06) et livres (qe6a_37), qui servent au tableau 3. dplyr::count(base, ID_PAYS) vérifie les 800 élèves par pays. Dans le parcours essentiel, le premier trou est jeu = “16pays”.</p>
+<p>pasec_recoder_manquants() met les codes 6 et 9 à NA. Le milieu regroupe les modalités 1 et 2 de qde_19 (localisation de l’école : ville, banlieue) en « Urbain » et les modalités 3 et 4 (villages) en « Rural » ; un code manquant ou imprévu donne NA, et non « Urbain ». Le TP 1 garde trois milieux : ici, le semi-urbain est compté avec l’urbain. Le script crée aussi preprimaire (qe6a_06) et livres (qe6a_37), qui servent au tableau 3. dplyr::count(base, ID_PAYS) vérifie les 800 élèves par pays. Dans le parcours essentiel, le premier trou est jeu = “16pays”.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
