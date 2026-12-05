@@ -1657,15 +1657,15 @@ display:block!important;
 <ul>
 <li><strong>Objectif</strong> : retrouver 6 chiffres publiés pour votre pays : score moyen et erreur-type en lecture et en mathématiques, % au-dessus du seuil dans les deux domaines.</li>
 <li><strong>Tolérance</strong> : 0,1 point ; 1 point pour une valeur lue sur un graphique du rapport.</li>
-<li><strong>Code</strong> : un plan pour votre pays, puis le contrôle automatique.
+<li><strong>Code</strong> : votre pays dans <code>PAYS_TP</code> en tête du script, puis le contrôle automatique.
 <ul>
-<li><code>plan_pays &lt;- pasec_design(dplyr::filter(base, PAYS == &quot;…&quot;))</code></li>
-<li><code>pasec_verifier_defi(plan_pays, &quot;Sénégal&quot;)</code></li>
+<li><code>PAYS_TP &lt;- &quot;SENEGAL&quot;</code> (écrit comme dans la variable <code>PAYS</code>)</li>
+<li><code>pasec_verifier_defi(plan, &quot;Sénégal&quot;)</code> (écrit comme dans le rapport)</li>
 </ul></li>
 <li><strong>En cas d’écart</strong>, vérifier dans l’ordre : poids, répliques, 5 valeurs plausibles, population (filtres), codes manquants.</li>
 </ul>
 <aside class="notes">
-<p>Le défi ne se fait qu’avec les vraies données : sur le jeu simulé, aucun chiffre publié ne peut être retrouvé. Le corrigé remplace le défi par un tableau de validation sur le jeu simulé (section 5 du script). Attention : ses deux valeurs de référence, 38,5 % et 24,8 %, sont les moyennes PASEC publiées qui ont servi à caler la simulation ; l’écart y mesure la qualité du calage, pas une réplication du rapport. Le nom exact du pays dans la variable PAYS est à vérifier sur le fichier réel.</p>
+<p>Le défi ne se fait qu’avec les vraies données : sur le jeu simulé, aucun chiffre publié ne peut être retrouvé. Le corrigé remplace le défi par un tableau de validation sur le jeu simulé (section 5 du script). Attention : ses deux valeurs de référence, 38,5 % et 24,8 %, sont les moyennes PASEC publiées qui ont servi à caler la simulation ; l’écart y mesure la qualité du calage, pas une réplication du rapport. Avec les vraies données (16 pays, 86 000 élèves), le script réduit la base au pays PAYS_TP dès le début : sur les 16 pays, le TP prend une dizaine de minutes. Dans le fichier réel, PAYS est écrit en majuscules (« SENEGAL », « CÔTE D’IVOIRE ») ; pasec_verifier_defi() attend le nom du rapport (« Sénégal », « Côte d’Ivoire »).</p>
 <p>Valeurs de référence : R/references_pasec2024.R, d’après le rapport international PASEC2024 sur le primaire (tableaux 3.4 et 3.5 ; % au-dessus du seuil : texte des sections 3.2.2.2 et 3.2.2.3, ou graphiques 3.1 et 3.2). Exemple, Sénégal : lecture 543,8 (e.-t. 3,4), mathématiques 540,1 (e.-t. 3,8) ; 62,5 % au-dessus du seuil en lecture, 59,6 % en mathématiques.</p>
 <p>pasec_verifier_defi() renvoie, pour chaque indicateur, la valeur officielle, la valeur calculée, la tolérance, l’écart et retrouve (TRUE/FALSE).</p>
 <style type="text/css">
