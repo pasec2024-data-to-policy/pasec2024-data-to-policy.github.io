@@ -1288,6 +1288,31 @@ display:block!important;
 }</style></aside>
 </section>
 <section class="slide level2">
+<h2>Beaucoup de tests, quelques fausses alertes</h2>
+<ul>
+<li>Au seuil de 5 %, <strong>1 test sur 20</strong> est « significatif » par hasard quand aucun écart n’existe.</li>
+<li>Désagréger par sexe, milieu, quintile, statut, langue… multiplie les tests sur <strong>un même pays</strong>.</li>
+<li>Règle 1 : fixer <strong>d’avance</strong> la question principale de la note, testée au seuil de 5 %.</li>
+<li>Règle 2 : corriger les tests exploratoires, <code>p.adjust(p, &quot;holm&quot;)</code> ou <code>&quot;BH&quot;</code>.</li>
+<li>Dans la note : dire combien de tests ont été faits et quelle correction a été appliquée.</li>
+</ul>
+<aside class="notes">
+<p>Ce n’est pas propre à la comparaison des 16 pays (vue avec Bonferroni) : le même piège existe à l’intérieur d’un pays dès que l’on multiplie les désagrégations.</p>
+<p>Holm contrôle le risque d’au moins une fausse alerte dans la famille de tests ; il est toujours au moins aussi puissant que Bonferroni. Benjamini-Hochberg contrôle la part attendue de fausses alertes parmi les résultats retenus ; il convient à une exploration large.</p>
+<p>Les grands écarts (milieu, niveau socio-économique) résistent presque toujours à la correction. Ce sont les petits écarts, proches de 5 %, qui tombent : ce sont aussi ceux qu’il faut présenter avec le plus de prudence. Démonstration au TP 3 (étape 3 quinquies).</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
 <h2>A22 · À vous (fiche de consigne A22)</h2>
 <p><strong>TP</strong> : <code>tp-r/tp/03_inegalites</code> · <strong>Durée</strong> : 2 h 30 en salle, puis 1 h en sous-groupes</p>
 <ol type="1">

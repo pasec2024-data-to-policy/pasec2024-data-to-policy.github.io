@@ -1580,15 +1580,51 @@ display:block!important;
 }</style></aside>
 </section>
 <section class="slide level2">
+<h2>Étape 3 quinquies · Plusieurs tests à la fois</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href aria-hidden="true" tabindex="-1"></a>tests <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(</span>
+<span id="cb24-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">pasec_ecart</span>(plan, <span class="st">&quot;LECT&quot;</span>, <span class="st">&quot;fille&quot;</span>),</span>
+<span id="cb24-3"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">pasec_ecart</span>(plan, <span class="st">&quot;MATHS&quot;</span>, <span class="st">&quot;fille&quot;</span>),</span>
+<span id="cb24-4"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">pasec_ecart</span>(plan, <span class="st">&quot;LECT&quot;</span>, <span class="st">&quot;milieu&quot;</span>),</span>
+<span id="cb24-5"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">pasec_ecart</span>(plan, <span class="st">&quot;LECT&quot;</span>, <span class="st">&quot;quintile_ses&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb24-6"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(terme <span class="sc">!=</span> <span class="st">&quot;(Intercept)&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb24-7"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">p_holm =</span> <span class="fu">p.adjust</span>(p_valeur, <span class="st">&quot;holm&quot;</span>),</span>
+<span id="cb24-8"><a href aria-hidden="true" tabindex="-1"></a>                <span class="at">p_bh   =</span> <span class="fu">p.adjust</span>(p_valeur, <span class="st">&quot;BH&quot;</span>))</span>
+<span id="cb24-9"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">tests =</span> <span class="fu">nrow</span>(tests), <span class="at">brut =</span> <span class="fu">sum</span>(tests<span class="sc">$</span>p_valeur <span class="sc">&lt;</span> .<span class="dv">05</span>),</span>
+<span id="cb24-10"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">holm =</span> <span class="fu">sum</span>(tests<span class="sc">$</span>p_holm <span class="sc">&lt;</span> .<span class="dv">05</span>),</span>
+<span id="cb24-11"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">bh =</span> <span class="fu">sum</span>(tests<span class="sc">$</span>p_bh <span class="sc">&lt;</span> .<span class="dv">05</span>))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>tests  brut  holm    bh 
+    8     7     7     7 </code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>Ce TP fait une dizaine de tests sur un même pays. Au seuil de 5 %, si aucun écart n’existait, environ 1 test sur 20 serait « significatif » par hasard. Plus on fait de tests, plus on risque d’annoncer un écart qui n’existe pas.</p>
+<p>Deux règles. 1. Fixer d’avance une question principale, celle de la note, et la tester au seuil de 5 %. 2. Pour les autres tests, exploratoires, corriger les p-valeurs : Holm contrôle le risque d’au moins une fausse alerte (plus puissant que Bonferroni, vu au cours sur les comparaisons entre pays) ; Benjamini-Hochberg (BH) contrôle la part de fausses alertes parmi les écarts retenus.</p>
+<p>Lecture (jeu simulé) : 7 écarts significatifs sur 8 sans correction, 7 avec Holm. Les grands écarts (milieu, quintiles) résistent ; ce sont les petits écarts, proches du seuil, qui peuvent tomber.</p>
+<p>Dans la note : dire combien de tests ont été faits et quelle correction a été appliquée. Le corrigé (section 3.4) ajoute le test d’interaction fille × milieu à la famille.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
 <h2>Étape 4 · Le gradient socio-économique</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href aria-hidden="true" tabindex="-1"></a>pente <span class="ot">&lt;-</span> \(p) <span class="fu">pasec_ecart</span>(<span class="fu">subset</span>(plan, PAYS <span class="sc">==</span> p),</span>
-<span id="cb24-2"><a href aria-hidden="true" tabindex="-1"></a>                          <span class="st">&quot;LECT&quot;</span>, <span class="st">&quot;ses&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb24-3"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(terme <span class="sc">==</span> <span class="st">&quot;ses&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb24-4"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">pays =</span> p, <span class="at">.before =</span> <span class="dv">1</span>)</span>
-<span id="cb24-5"><a href aria-hidden="true" tabindex="-1"></a>gradient <span class="ot">&lt;-</span> purrr<span class="sc">::</span><span class="fu">map_dfr</span>(<span class="fu">levels</span>(base<span class="sc">$</span>PAYS), pente)</span>
-<span id="cb24-6"><a href aria-hidden="true" tabindex="-1"></a>dplyr<span class="sc">::</span><span class="fu">select</span>(gradient, pays, estimation,</span>
-<span id="cb24-7"><a href aria-hidden="true" tabindex="-1"></a>              erreur_type, p_valeur)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href aria-hidden="true" tabindex="-1"></a>pente <span class="ot">&lt;-</span> \(p) <span class="fu">pasec_ecart</span>(<span class="fu">subset</span>(plan, PAYS <span class="sc">==</span> p),</span>
+<span id="cb26-2"><a href aria-hidden="true" tabindex="-1"></a>                          <span class="st">&quot;LECT&quot;</span>, <span class="st">&quot;ses&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb26-3"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(terme <span class="sc">==</span> <span class="st">&quot;ses&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb26-4"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">pays =</span> p, <span class="at">.before =</span> <span class="dv">1</span>)</span>
+<span id="cb26-5"><a href aria-hidden="true" tabindex="-1"></a>gradient <span class="ot">&lt;-</span> purrr<span class="sc">::</span><span class="fu">map_dfr</span>(<span class="fu">levels</span>(base<span class="sc">$</span>PAYS), pente)</span>
+<span id="cb26-6"><a href aria-hidden="true" tabindex="-1"></a>dplyr<span class="sc">::</span><span class="fu">select</span>(gradient, pays, estimation,</span>
+<span id="cb26-7"><a href aria-hidden="true" tabindex="-1"></a>              erreur_type, p_valeur)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 3 × 4
   pays   estimation erreur_type p_valeur
@@ -1618,11 +1654,11 @@ display:block!important;
 <section class="slide level2">
 <h2>Étape 5 · Écart rural − urbain, brut et sous contrôle</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_ecart_brut_controle</span>(plan, <span class="st">&quot;LECT&quot;</span>, <span class="st">&quot;milieu&quot;</span>,</span>
-<span id="cb26-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">controles =</span> <span class="fu">c</span>(<span class="st">&quot;SES&quot;</span>, <span class="st">&quot;statut_ecole&quot;</span>, <span class="st">&quot;PAYS&quot;</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb26-3"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(terme, <span class="at">brut =</span> estimation_brut,</span>
-<span id="cb26-4"><a href aria-hidden="true" tabindex="-1"></a>                <span class="at">controle =</span> estimation_controle,</span>
-<span id="cb26-5"><a href aria-hidden="true" tabindex="-1"></a>                <span class="at">part =</span> part_absorbee_pct)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_ecart_brut_controle</span>(plan, <span class="st">&quot;LECT&quot;</span>, <span class="st">&quot;milieu&quot;</span>,</span>
+<span id="cb28-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">controles =</span> <span class="fu">c</span>(<span class="st">&quot;SES&quot;</span>, <span class="st">&quot;statut_ecole&quot;</span>, <span class="st">&quot;PAYS&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb28-3"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(terme, <span class="at">brut =</span> estimation_brut,</span>
+<span id="cb28-4"><a href aria-hidden="true" tabindex="-1"></a>                <span class="at">controle =</span> estimation_controle,</span>
+<span id="cb28-5"><a href aria-hidden="true" tabindex="-1"></a>                <span class="at">part =</span> part_absorbee_pct)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 2 × 4
   terme              brut controle  part
@@ -1650,12 +1686,12 @@ display:block!important;
 <section class="slide level2">
 <h2>Étape 5 bis · Écart privé − public et composition sociale</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_ecart_brut_controle</span>(plan, <span class="st">&quot;LECT&quot;</span>,</span>
-<span id="cb28-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;statut_ecole&quot;</span>, <span class="at">controles =</span> <span class="fu">c</span>(<span class="st">&quot;SES&quot;</span>, <span class="st">&quot;SES_ecole&quot;</span>,</span>
-<span id="cb28-3"><a href aria-hidden="true" tabindex="-1"></a>                                <span class="st">&quot;milieu&quot;</span>, <span class="st">&quot;PAYS&quot;</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb28-4"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(terme, <span class="at">brut =</span> estimation_brut,</span>
-<span id="cb28-5"><a href aria-hidden="true" tabindex="-1"></a>                <span class="at">controle =</span> estimation_controle,</span>
-<span id="cb28-6"><a href aria-hidden="true" tabindex="-1"></a>                <span class="at">part =</span> part_absorbee_pct)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_ecart_brut_controle</span>(plan, <span class="st">&quot;LECT&quot;</span>,</span>
+<span id="cb30-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;statut_ecole&quot;</span>, <span class="at">controles =</span> <span class="fu">c</span>(<span class="st">&quot;SES&quot;</span>, <span class="st">&quot;SES_ecole&quot;</span>,</span>
+<span id="cb30-3"><a href aria-hidden="true" tabindex="-1"></a>                                <span class="st">&quot;milieu&quot;</span>, <span class="st">&quot;PAYS&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb30-4"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(terme, <span class="at">brut =</span> estimation_brut,</span>
+<span id="cb30-5"><a href aria-hidden="true" tabindex="-1"></a>                <span class="at">controle =</span> estimation_controle,</span>
+<span id="cb30-6"><a href aria-hidden="true" tabindex="-1"></a>                <span class="at">part =</span> part_absorbee_pct)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 2 × 4
   terme                      brut controle  part

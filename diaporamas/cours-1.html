@@ -1414,6 +1414,30 @@ width: 1px!important;
 overflow: hidden!important;
 display:block!important;
 }</style></aside>
+</section>
+<section class="slide level2">
+<h2>D’où viennent les valeurs plausibles : le modèle de conditionnement</h2>
+<ul>
+<li>Les valeurs plausibles sont tirées dans la distribution du niveau <strong>probable</strong> de chaque élève, compte tenu de ses réponses aux items <strong>et</strong> de variables de contexte.</li>
+<li>En 2019, selon le rapport technique : sexe, strate, milieu × statut de l’école, score moyen de l’école, cahier de test (régresseurs <strong>directs</strong>), et toutes les autres réponses au questionnaire élève, résumées par une ACP (régresseurs <strong>indirects</strong>).</li>
+<li>Conséquence : une association avec une variable <strong>présente</strong> dans ce modèle est bien estimée ; avec une variable <strong>absente</strong>, elle est <strong>atténuée</strong>, tirée vers zéro.</li>
+<li>À vérifier pour PASEC2024 : les variables du questionnaire parents, nouveau, et des enseignants entrent-elles dans le modèle ?</li>
+</ul>
+<aside class="notes">
+<p>Source : rapport technique PASEC2019, § 72 à 80 (p. 119-120). Les variables de contexte servent de régresseurs dans le modèle de réponse aux items : le niveau de l’élève est imputé « sachant » qui il est. Cela rend les distributions par sous-groupe correctes pour ces variables.</p>
+<p>Ce qui en découle pour l’analyse. Les écarts selon le sexe, le milieu, le statut de l’école ou les variables du questionnaire élève sont estimés sans biais. Une variable qui n’était pas dans le modèle (une donnée administrative fusionnée après coup, une variable créée à partir d’une autre source, peut-être le questionnaire parents en 2024) voit son association avec le score sous-estimée : le vrai écart est probablement plus grand que celui mesuré. Le score moyen de l’école étant dans le modèle, les variables mesurées au niveau de l’école sont moins exposées à ce biais.</p>
+<p>Le rapport technique PASEC2024 n’était pas disponible lors de la préparation de l’atelier : la liste exacte des variables de conditionnement de 2024 est une question à poser au PASEC. En attendant, signaler dans l’annexe technique toute analyse qui repose sur une variable dont on ne sait pas si elle était dans le modèle.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section></section>
 <section>
 <section class="title-slide slide level1 center">
