@@ -1252,6 +1252,19 @@ display:block!important;
 <li>Avant d’utiliser une variable : mesurer son <strong>taux de non-réponse</strong>.</li>
 <li>Si la non-réponse est <strong>liée au niveau</strong> des élèves, supprimer les non-répondants déforme les résultats.</li>
 </ul>
+<aside class="notes">
+<p>Script : « Ici, l’élève était présent, mais il n’a pas répondu à une question, code 9, ou sa réponse est invalide, code 6. Dans les calculs, ces deux codes deviennent des valeurs manquantes, et les poids ne rattrapent rien : ils corrigent l’absence d’élèves, pas les questions sans réponse. Avant d’utiliser une variable, mesurez donc sa non-réponse, et comparez répondants et non-répondants : s’ils n’ont pas le même niveau, les retirer déforme les résultats. Voici comment le faire dans R. »</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
 <h2>Dans R : mesurer la non-réponse</h2>
@@ -1270,7 +1283,7 @@ display:block!important;
 </div>
 </div>
 <aside class="notes">
-<p>Script : « La fonction pasec_taux_nr() donne, pour chaque variable, la part de réponses invalides, de non-réponses et de cases vides, puis le total pondéré. Faites-le pour les variables de votre question et notez les taux dans la rubrique 7. » Jeu simulé de l’atelier.</p>
+<p>Script : « La fonction pasec_taux_nr() donne, pour chaque variable, la part de réponses invalides, de non-réponses et de cases vides, puis le total pondéré. Pour une question filtrée, indiquez son filtre dans l’argument filtres : les élèves non concernés, codés 9, sont alors comptés à part. Faites-le pour les variables de votre question et notez les taux dans la rubrique 7. » Jeu simulé de l’atelier.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1298,7 +1311,7 @@ display:block!important;
 </thead>
 <tbody>
 <tr class="odd">
-<td>Élève de 11 ou 12 ans</td>
+<td>Élève de fin de primaire</td>
 <td>Possessions, repas, devoirs : des approximations</td>
 </tr>
 <tr class="even">
@@ -1374,6 +1387,19 @@ display:block!important;
 </tr>
 </tbody>
 </table>
+<aside class="notes">
+<p>Script : « Voici six questions à poser devant tout résultat PASEC, y compris les vôtres. Les trois premières reprennent les capsules 1 et 2 : qui est couvert, qui manque, comment c’est mesuré. Les trois suivantes reprennent ce que vous avez vu au J8 : l’incertitude, la comparabilité, et ce que le résultat permet de dire. » À Dakar, la lecture critique d’un rapport national (cours 3) part de cette même grille.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
 <h2>Votre rubrique 7 : précautions méthodologiques</h2>
@@ -1430,6 +1456,19 @@ display:block!important;
 <div class="retenir">
 <p>Un résultat PASEC décrit les <strong>élèves scolarisés et évalués</strong>. Toute note a une section <strong>limites</strong>.</p>
 </div>
+<aside class="notes">
+<p>Script : « Le cours 3 reprendra ces trois capsules à Dakar, avec un exercice de lecture critique. Le TP 8, en travail personnel, vous fera contrôler vos propres données et mesurer leur non-réponse : il nourrit la section 7, limites, et l’annexe technique de votre note. D’ici là, rédigez aujourd’hui la rubrique 7 de votre note de cadrage. »</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 
 </section></section>
     </div>

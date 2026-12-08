@@ -1053,7 +1053,7 @@ margin-right: 0; }
 
 <section class="quarto-title-block center">
   <h1 class="title">TP 8 · Contrôler la qualité des données</h1>
-  <p class="subtitle">Démonstration · jeudi 28 janvier 2027, après le cours 3 et A31 (travail personnel, 1 h)</p>
+  <p class="subtitle">Jeudi 28 janvier 2027, en appui au cours 3 et à A31 · travail personnel (1 h), créneau à confirmer par le CRES</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -1168,7 +1168,7 @@ display:block!important;
 </tr>
 <tr class="even">
 <td>Questions filtrées</td>
-<td>« Si oui… » : vide pour les non-concernés, renseignée pour les autres</td>
+<td>« Si oui… » : pas de réponse valide pour les non-concernés (code 9), une réponse pour les autres</td>
 <td><code>pasec_controle_filtre()</code></td>
 </tr>
 <tr class="odd">
@@ -1203,7 +1203,7 @@ display:block!important;
 }</style></aside>
 </section>
 <section class="slide level2">
-<h2>Trois formes d’information manquante</h2>
+<h2>Quatre formes d’information manquante</h2>
 <table class="caption-top">
 <colgroup>
 <col style="width: 25%">
@@ -1233,15 +1233,21 @@ display:block!important;
 <td>Non-réponse au sens strict → NA</td>
 </tr>
 <tr class="odd">
+<td>Non concerné</td>
+<td>9 aussi (questionnaire élève) ; vide (enseignant, directeur)</td>
+<td>Question filtrée, élève sans manuel à qe6a_34</td>
+<td>Normal : seul le filtre le distingue d’une non-réponse</td>
+</tr>
+<tr class="even">
 <td>Case vide</td>
 <td>Vide</td>
-<td>Question filtrée, élève non concerné ; questionnaire non retourné</td>
-<td>Normale si la question est filtrée ; à étudier sinon</td>
+<td>Questionnaire non retourné</td>
+<td>Non-réponse totale à un questionnaire : à étudier</td>
 </tr>
 </tbody>
 </table>
 <aside class="notes">
-<p>Seules les deux premières formes sont de la non-réponse au sens strict ; les cases vides des questions filtrées sont normales (par exemple qe6a_34 pour un élève sans manuel). Attention aux variables numériques : 9 ans d’ancienneté est une vraie valeur ; pour qep_23a (effectif de la classe), les codes réservés sont 996 et 999. Rappel du piège de la fiche C3 : les poids corrigent l’absence des élèves (non-réponse totale), pas la non-réponse aux questions.</p>
+<p>Seules les deux premières formes sont de la non-réponse au sens strict. Dans le questionnaire élève des fichiers diffusés, les non-concernés d’une question filtrée ont aussi le code 9 (vérifié sur le fichier de 6e année) : sans le filtre, ils gonfleraient le taux de non-réponse. Attention aux variables numériques : 9 ans d’ancienneté est une vraie valeur ; pour qep_23a (effectif de la classe), les codes réservés sont 996 et 999. Rappel du piège de la fiche C3 : les poids corrigent l’absence des élèves (non-réponse totale), pas la non-réponse aux questions.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1291,15 +1297,15 @@ display:block!important;
 <span id="cb2-5"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(controle, lignes)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 3 × 2
-  controle                                   lignes
-  &lt;chr&gt;                                       &lt;int&gt;
-1 Doublons de ID_TOT                              0
-2 qe6a_34 renseignée alors que qe6a_33 ≠ Oui      0
-3 qe6a_34 vide alors que qe6a_33 = Oui            0</code></pre>
+  controle                                         lignes
+  &lt;chr&gt;                                             &lt;int&gt;
+1 Doublons de ID_TOT                                    0
+2 Réponse valide à qe6a_34 alors que qe6a_33 ≠ Oui      0
+3 qe6a_34 vide alors que qe6a_33 = Oui                  0</code></pre>
 </div>
 </div>
 <aside class="notes">
-<p>ID_TOT est l’identifiant international unique de l’élève : il ne doit apparaître qu’une fois sur toute la base (ID_ELEVE est numéroté dans chaque pays : pour lui, il faudrait c(“ID_PAYS”, “ID_ELEVE”)). Le contrôle de filtre vérifie les deux sens : un élève non concerné (qe6a_33 différent de « Oui ») doit avoir une case vide à qe6a_34 ; un élève concerné doit avoir une réponse ou un code 6 ou 9. Sur le fichier propre, toutes les lignes valent 0 : c’est ce qu’on attend. Sur la copie, deux de ces contrôles signalent une anomalie.</p>
+<p>ID_TOT est l’identifiant international unique de l’élève : il ne doit apparaître qu’une fois sur toute la base (ID_ELEVE est numéroté dans chaque pays : pour lui, il faudrait c(“ID_PAYS”, “ID_ELEVE”)). Le contrôle de filtre vérifie les deux sens : un élève non concerné (qe6a_33 différent de « Oui ») ne doit pas avoir de réponse valide à qe6a_34 (il a le code 9) ; un élève concerné doit avoir une réponse ou un code 6 ou 9, pas une case vide. Sur le fichier propre, toutes les lignes valent 0 : c’est ce qu’on attend. Sur la copie, deux de ces contrôles signalent une anomalie.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1423,7 +1429,7 @@ display:block!important;
 </div>
 </div>
 <aside class="notes">
-<p>pasec_taux_nr() distingue les trois formes : invalide_pct (code 6), non_reponse_pct (code 9) et vide_pct (case vide), en pourcentages non pondérés ; total_pondere_pct est la part pondérée (poids rwgt0) des trois formes réunies. Le tableau est trié du plus fort au plus faible taux. Aucune de ces 7 questions n’est filtrée : pas de case vide. Remplacez vars_note par les 5 à 7 variables de votre propre note.</p>
+<p>pasec_taux_nr() distingue les trois formes : invalide_pct (code 6), non_reponse_pct (code 9) et vide_pct (case vide), en pourcentages non pondérés ; total_pondere_pct est la part pondérée (poids rwgt0) des trois formes réunies. Le tableau est trié du plus fort au plus faible taux. Aucune de ces 7 questions n’est filtrée. Pour une question filtrée, ajoutez filtres = c(qe6a_34 = “qe6a_33”) : les non-concernés, codés 9, sont alors comptés à part (colonne non_concerne_pct). Remplacez vars_note par les 5 à 7 variables de votre propre note.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1790,9 +1796,9 @@ display:block!important;
 <td>L’écrire dans l’annexe technique</td>
 </tr>
 <tr class="odd">
-<td>Compter les cases vides d’une question filtrée comme non-réponse</td>
+<td>Compter le 9 des non-concernés d’une question filtrée comme non-réponse</td>
 <td>Filtre ignoré</td>
-<td>Distinguer vide, 6 et 9 : <code>pasec_taux_nr()</code></td>
+<td><code>pasec_taux_nr(..., filtres = )</code></td>
 </tr>
 <tr class="even">
 <td>Croire que les poids corrigent la non-réponse aux questions</td>
@@ -1884,7 +1890,7 @@ display:block!important;
 <td style="text-align: right;">2</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">qe6a_34 renseignée alors que qe6a_33 ≠ Oui</td>
+<td style="text-align: left;">Réponse valide à qe6a_34 alors que qe6a_33 ≠ Oui</td>
 <td style="text-align: right;">1</td>
 </tr>
 <tr class="odd">
@@ -1980,12 +1986,25 @@ display:block!important;
 <div class="retenir">
 <ul>
 <li>Refaire les contrôles après <strong>chaque</strong> extraction, jointure ou recodage : doublons, filtres, plages, cohérence dans l’école.</li>
-<li>Distinguer réponse invalide (6), non-réponse (9) et case vide ; mesurer la non-réponse des variables de la note.</li>
+<li>Distinguer réponse invalide (6), non-réponse (9), élève non concerné et case vide ; mesurer la non-réponse des variables de la note.</li>
 <li>Une non-réponse liée au niveau des élèves <strong>biaise</strong> les résultats : la tester, la décrire.</li>
 <li>Ne jamais corriger une anomalie en silence.</li>
 <li>Les résultats PASEC décrivent les <strong>élèves scolarisés et évalués</strong> : exclusions, absences et enfants hors de l’école restent à garder en tête.</li>
 </ul>
 </div>
+<aside class="notes">
+<p>À faire reformuler par la salle : la différence entre un code 6, un code 9 de non-réponse, le code 9 d’un élève non concerné et une case vide ; comment vérifier si la non-réponse à une variable est liée au score ; pourquoi chaque anomalie corrigée doit être écrite. Lien avec la note : la section 7 (limites, 3 à 5 lignes) et le paragraphe « qualité des données » de l’annexe technique, appuyés sur le rapport de contrôle (sorties/rapport_controle_qualite.csv) et sur les taux de non-réponse de vos propres variables.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 
 </section>
     </div>

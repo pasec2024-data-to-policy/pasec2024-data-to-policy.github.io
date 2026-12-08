@@ -1108,10 +1108,23 @@ Atelier régional PASEC2024 · CRES
 <tr class="even">
 <td>Quiz du cours 2 ; jalon 2 (fiche « données et variables »)</td>
 <td>Quiz, dépôt</td>
-<td>1 h 10</td>
+<td>1 h 30</td>
 </tr>
 </tbody>
 </table>
+<aside class="notes">
+<p>Ce diaporama sert de support à l’enregistrement des trois capsules du cours 2 ; le texte à dire est dans les notes de chaque diapositive. Les capsules IRT ont leur propre diaporama (ecampus-irt). Le cours se termine par le jalon 2, à déposer à la fin du J4.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section>
 <section class="title-slide slide level1 center">
@@ -1248,7 +1261,7 @@ display:block!important;
 </tr>
 <tr class="even">
 <td>Parents</td>
-<td>QP_</td>
+<td>qp</td>
 <td>Éducation, profession, ressources, suivi scolaire</td>
 </tr>
 <tr class="odd">
@@ -1263,6 +1276,19 @@ display:block!important;
 </tr>
 </tbody>
 </table>
+<aside class="notes">
+<p>Script : « Les tests sont accompagnés de quatre questionnaires : l’élève, ses parents, nouveauté de PASEC2024, son enseignant et le directeur de son école. Le début du code d’une variable dit de quel questionnaire elle vient : qe6a_ pour l’élève de fin de primaire, qp pour les parents (qp05, qp09…), qep_ pour l’enseignant, qde_ pour le directeur. Ce sont ces codes que vous noterez dans votre fiche “données et variables”. »</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
 <h2>Les scores : valeurs plausibles, niveaux, seuil</h2>
@@ -1299,6 +1325,19 @@ display:block!important;
 <li>Les réponses de l’enseignant et du directeur se répètent pour tous les élèves de l’école.</li>
 <li>Une école s’identifie par <strong>ID_PAYS + ID_ECOLE</strong> : les écoles sont numérotées dans chaque pays.</li>
 </ul>
+<aside class="notes">
+<p>Script : « Pour un niveau donné, tout tient dans un seul fichier, avec une ligne par élève : ses réponses, celles de ses parents, de son enseignant et de son directeur, puis ses scores, des indices et ses poids. Comme l’enseignant et le directeur sont les mêmes pour les élèves d’une école, leurs réponses se répètent sur chaque ligne. Retenez enfin que les écoles sont numérotées dans chaque pays : une école se repère avec ID_PAYS et ID_ECOLE ensemble. »</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
 <h2>Les types de variables d’un fichier élèves</h2>
@@ -1369,7 +1408,7 @@ display:block!important;
 <span id="cb1-2"><a href aria-hidden="true" tabindex="-1"></a>      <span class="at">useNA =</span> <span class="st">&quot;ifany&quot;</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   
-       1    2 &lt;NA&gt;
+       1    2    9
   1  887 1138    0
   2    0    0 1476
   6    0    0   18
@@ -1377,7 +1416,7 @@ display:block!important;
 </div>
 </div>
 <aside class="notes">
-<p>Script : « qe6a_33 demande si l’élève a un manuel de lecture (1 = oui, 2 = non). qe6a_34, s’il peut le ramener à la maison. Les élèves sans manuel ont une case vide, NA : ils n’étaient pas concernés. Ce n’est pas une non-réponse. Les codes réservés sont 6, réponse invalide, et 9, non-réponse. » Données simulées de l’atelier.</p>
+<p>Script : « qe6a_33 demande si l’élève a un manuel de lecture (1 = oui, 2 = non). qe6a_34, s’il peut le ramener à la maison. Les codes réservés sont 6, réponse invalide, et 9, non-réponse. Mais les élèves sans manuel ont aussi le code 9 à qe6a_34 : ils n’étaient pas concernés. Seul le filtre, qe6a_33, permet de les distinguer des non-répondants. » Données simulées de l’atelier.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1399,6 +1438,19 @@ display:block!important;
 <li>L’<strong>accès</strong> aux données de votre pays.</li>
 <li>À déposer à la fin du J4 ; questions traitées au webinaire 1.</li>
 </ul>
+<aside class="notes">
+<p>Script : « Votre fiche “données et variables” fixe le périmètre de votre note : rubriques 5 et 10 de la note de cadrage. Pour chaque variable, notez si la question est filtrée et ce que vous ferez des codes 6 et 9 : ils deviendront des valeurs manquantes. » Modèle : fiche du jalon 2 (Word, plateforme) ; l’exercice « retrouver fichiers, variables et définitions » y prépare directement.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 
 </section></section>
     </div>

@@ -1125,6 +1125,19 @@ display:block!important;
 </tr>
 </tbody>
 </table>
+<aside class="notes">
+<p>Trente minutes seulement : tenir les minutes et passer vite sur les diapositives chiffrées, qui restent disponibles pour le TP 8 et la rédaction de la note. Annoncer le fil rouge : à chaque partie, se demander ce que le résultat décrit et ce qu’il ne décrit pas. L’exercice se fait en binômes ; A31 (conditions de comparabilité) enchaîne directement dans le même bloc (9 h 30 – 11 h 00).</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section>
 <section class="title-slide slide level1 center">
@@ -1636,7 +1649,7 @@ display:block!important;
 </div>
 </div>
 <aside class="notes">
-<p>Jeu simulé. invalide_pct = codes 6 ; non_reponse_pct = codes 9 ; vide_pct = cases vides (question filtrée, ou questionnaire non retourné). Dans le jeu simulé, environ 13 % des questionnaires parents ne sont pas revenus : toutes les variables qp_ ont donc au moins 13 % de manquants, contre 3 % pour le questionnaire élève. Les codes à lire dans le dictionnaire PASEC2024 : 6 = réponse invalide, 9 = non-réponse (96/99 ou 996/999 selon la largeur).</p>
+<p>Jeu simulé. invalide_pct = codes 6 ; non_reponse_pct = codes 9 ; vide_pct = cases vides (questionnaire non retourné, ou question filtrée de l’enseignant ou du directeur). Dans le questionnaire élève, les non-concernés d’une question filtrée ont le code 9 : l’argument filtres de pasec_taux_nr() les compte à part. Dans le jeu simulé, environ 13 % des questionnaires parents ne sont pas revenus : toutes les variables qp_ ont donc au moins 13 % de manquants, contre 3 % pour le questionnaire élève. Les codes à lire dans le dictionnaire PASEC2024 : 6 = réponse invalide, 9 = non-réponse (96/99 ou 996/999 selon la largeur).</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1714,7 +1727,7 @@ display:block!important;
 </tr>
 <tr class="odd">
 <td>Questionnaire élève</td>
-<td>Déclaratif, élève de 11 ou 12 ans</td>
+<td>Déclaratif, élève de fin de primaire</td>
 <td>Possessions, repas, devoirs : approximations, pas des mesures exactes</td>
 </tr>
 <tr class="even">
@@ -1729,6 +1742,19 @@ display:block!important;
 </tr>
 </tbody>
 </table>
+<aside class="notes">
+<p>Parcourir le tableau rapidement : la partie 3 dispose de 4 minutes dans le déroulé. Message : pour les tests, l’erreur de mesure est prise en compte par les valeurs plausibles ; pour les questionnaires, rien ne la corrige, il faut la dire. Question à poser : parmi les variables de votre note, lesquelles sont déclarées par un élève, un parent ou un enseignant ? Ce caractère déclaratif est l’un des points de la section « limites ».</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
 <h2>Les contrôles déjà faits par le PASEC</h2>
@@ -1766,16 +1792,16 @@ display:block!important;
 <span id="cb11-6"><a href aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span> dplyr<span class="sc">::</span><span class="fu">select</span>(controle, lignes)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 4 × 2
-  controle                                   lignes
-  &lt;chr&gt;                                       &lt;int&gt;
-1 Doublons de ID_TOT                              0
-2 qe6a_34 renseignée alors que qe6a_33 ≠ Oui      0
-3 qe6a_34 vide alors que qe6a_33 = Oui            0
-4 qe6a_02 hors de [8 ; 18]                        0</code></pre>
+  controle                                         lignes
+  &lt;chr&gt;                                             &lt;int&gt;
+1 Doublons de ID_TOT                                    0
+2 Réponse valide à qe6a_34 alors que qe6a_33 ≠ Oui      0
+3 qe6a_34 vide alors que qe6a_33 = Oui                  0
+4 qe6a_02 hors de [8 ; 18]                              0</code></pre>
 </div>
 </div>
 <aside class="notes">
-<p>Jeu simulé, fichier fourni (le TP 8 travaille sur une copie où des anomalies ont été cachées). ID_TOT est l’identifiant unique de l’élève dans le fichier PASEC2024. Attention : ID_ELEVE seul n’est pas unique, il est numéroté dans chaque pays ; le tester seul sur plusieurs pays « trouverait » des milliers de doublons (3 600 dans le jeu simulé). Il faut alors la clé c(“ID_PAYS”, “ID_ELEVE”). Un vrai doublon vient le plus souvent d’une jointure mal faite ; une incohérence de filtre, d’un recodage qui a remplacé une case vide par 0.</p>
+<p>Jeu simulé, fichier fourni (le TP 8 travaille sur une copie où des anomalies ont été cachées). ID_TOT est l’identifiant unique de l’élève dans le fichier PASEC2024. Attention : ID_ELEVE seul n’est pas unique, il est numéroté dans chaque pays ; le tester seul sur plusieurs pays « trouverait » des milliers de doublons (3 600 dans le jeu simulé). Il faut alors la clé c(“ID_PAYS”, “ID_ELEVE”). Un vrai doublon vient le plus souvent d’une jointure mal faite ; une incohérence de filtre, d’un recodage qui a donné une réponse à un élève non concerné.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1984,9 +2010,22 @@ display:block!important;
 </tr>
 </tbody>
 </table>
+<aside class="notes">
+<p>Présenter la grille comme l’outil de l’exercice qui suit : six questions, dans cet ordre, devant tout chiffre PASEC, celui d’un rapport comme le sien. Chaque question renvoie à une partie du cours : couverture et exclusions (partie 1), poids et non-réponse (partie 2), mesure (partie 3), comparaison entre cycles (partie 4). La même grille sert à la lecture critique d’un rapport national (fiche C3b) et à la relecture de sa propre note avant la remise (A35).</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
-<h2>Exercice · Que pensez-vous de ces phrases ? (10 minutes, en binômes)</h2>
+<h2>Exercice · Que pensez-vous de ces phrases ? (8 minutes, en binômes)</h2>
 <ol type="1">
 <li>« 62,5 % des enfants sénégalais savent lire à la fin du primaire. »</li>
 <li>« Le Gabon a le meilleur système éducatif d’Afrique. »</li>
@@ -2020,6 +2059,19 @@ display:block!important;
 <li>Ce que les résultats ne permettent pas de conclure.</li>
 </ul>
 <p><strong>TP 8</strong> (travail personnel, 1 h) : retrouver 5 anomalies cachées, mesurer la non-réponse, examiner les poids (<code>tp-r/tp/08_qualite</code>, fiche C3).</p>
+<aside class="notes">
+<p>Rappeler la fiche C3 : la section « limites » est la section 7 de la note, complétée par un paragraphe « qualité des données » dans l’annexe technique. Les quatre points de la diapositive reprennent les six questions : population couverte, non-réponse et son lien avec le score, caractère déclaratif, ce que l’on ne peut pas conclure. Lancer le TP 8 en travail personnel : en plus des anomalies, mesurer la non-réponse des 5 à 7 variables de sa note et tester si elle est liée au score. Piège fréquent : croire que les poids corrigent la non-réponse aux questions ; ils ne corrigent que l’absence des élèves.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
 <h2>Exemple de section « limites »</h2>
@@ -2052,6 +2104,19 @@ display:block!important;
 <li>Toute note a une section <strong>limites</strong>.</li>
 </ol>
 </div>
+<aside class="notes">
+<p>Faire reformuler par la salle trois idées : (1) un résultat PASEC décrit les élèves scolarisés et évalués, pas tous les enfants ; (2) les poids corrigent l’absence des élèves, pas la non-réponse aux questions, qu’il faut mesurer et tester ; (3) une évolution se reprend des résultats publiés et ne s’attribue pas à une politique. Transition : A31 enchaîne sur les conditions de comparabilité entre pays ; les diapositives de l’annexe ne sont pas présentées en séance.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section></section>
 <section>
 <section class="title-slide slide level1 center">

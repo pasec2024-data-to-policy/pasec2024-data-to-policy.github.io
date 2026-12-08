@@ -1069,7 +1069,7 @@ Atelier régional PASEC2024 · cours 2
 <ul>
 <li><strong>Importer</strong> le fichier de fin de primaire : une ligne par élève, avec les réponses de son enseignant, de son directeur et de ses parents.</li>
 <li><strong>Lire</strong> les étiquettes et le dictionnaire : relier chaque variable à sa question.</li>
-<li><strong>Recoder</strong> les codes réservés (6 = réponse invalide, 9 = non-réponse) et les cases vides des questions filtrées.</li>
+<li><strong>Recoder</strong> les codes réservés (6 = réponse invalide, 9 = non-réponse) et les élèves non concernés par une question filtrée.</li>
 <li><strong>Créer</strong> les variables d’analyse, puis <strong>passer</strong> du niveau élève au niveau école sans dupliquer d’élèves.</li>
 </ul>
 <p><strong>Fiche de consigne A11</strong> · production : <code>data/base_analytique.rds</code> et le <strong>tableau de vos variables</strong>, qui ira dans l’annexe technique (section 8 de la note).</p>
@@ -1237,11 +1237,16 @@ display:block!important;
 <td>NA</td>
 </tr>
 <tr class="odd">
-<td>Case vide</td>
-<td>Question filtrée : élève non concerné ; ou questionnaire parents non retourné</td>
+<td>9 à une question filtrée</td>
+<td>Élève non concerné (questionnaire élève) : seul le filtre le distingue d’une non-réponse</td>
 <td>NA, ou réponse déduite du filtre (à documenter)</td>
 </tr>
 <tr class="even">
+<td>Case vide</td>
+<td>Questionnaire parents non retourné ; question filtrée de l’enseignant ou du directeur</td>
+<td>NA, ou réponse déduite du filtre</td>
+</tr>
+<tr class="odd">
 <td>6 ou 9 dans une variable numérique</td>
 <td>Une vraie valeur : 9 ans d’ancienneté, 6 élèves</td>
 <td>Ne rien changer</td>
@@ -1250,8 +1255,8 @@ display:block!important;
 </table>
 <aside class="notes">
 <p>Règle du dictionnaire PASEC2024 : chaque question a deux codes réservés dont la longueur suit celle des modalités (6 et 9 ; 96 et 99 ; 996 et 999…).</p>
-<p>Le code 7 « non applicable » du manuel de nettoyage n’apparaît pas dans le dictionnaire : une question filtrée est vide pour les élèves non concernés. C’est à vérifier sur les fichiers diffusés (config.R le signale « à vérifier »).</p>
-<p>Message clé : une case vide d’une question filtrée n’est pas une non-réponse. La traiter comme telle exclut des élèves de façon non aléatoire (ici, les élèves sans manuel).</p>
+<p>Le code 7 « non applicable » du manuel de nettoyage n’existe pas dans les fichiers diffusés. Vérifié sur le fichier de 6e année : dans le questionnaire élève, les non-concernés d’une question filtrée ont le code 9 (par exemple tous les élèves sans manuel à qe6a_34) ; dans les questionnaires enseignant et directeur, la case est vide. Le jeu simulé reproduit cette règle.</p>
+<p>Message clé : le 9 d’un élève non concerné n’est pas une non-réponse. Le traiter comme tel exclut des élèves de façon non aléatoire (ici, les élèves sans manuel).</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1377,19 +1382,19 @@ display:block!important;
 <span id="cb19-4"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">qe6a_34 =</span> haven<span class="sc">::</span><span class="fu">as_factor</span>(qe6a_34))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 5 × 3
-  qe6a_33          qe6a_34     n
-  &lt;fct&gt;            &lt;fct&gt;   &lt;int&gt;
-1 Oui              Oui       887
-2 Oui              Non      1138
-3 Non              &lt;NA&gt;     1476
-4 Réponse invalide &lt;NA&gt;       18
-5 Non réponse      &lt;NA&gt;       81</code></pre>
+  qe6a_33          qe6a_34         n
+  &lt;fct&gt;            &lt;fct&gt;       &lt;int&gt;
+1 Oui              Oui           887
+2 Oui              Non          1138
+3 Non              Non réponse  1476
+4 Réponse invalide Non réponse    18
+5 Non réponse      Non réponse    81</code></pre>
 </div>
 </div>
 <aside class="notes">
 <p>qe6a_34 (« Si oui, peux-tu le ramener le soir à la maison ? ») n’est posée qu’aux élèves qui ont un manuel (qe6a_33 = Oui).</p>
-<p>Lecture : les élèves sans manuel (Non) ont une case vide à qe6a_34 : ils n’étaient pas concernés. Ceux dont la réponse à qe6a_33 manque (6 ou 9) ont aussi une case vide : pour eux, on ne peut rien déduire.</p>
-<p>Au total, 43,8 % des élèves ont une case vide à qe6a_34. Une analyse qui les traiterait comme des non-réponses perdrait presque la moitié de l’échantillon, et pas au hasard.</p>
+<p>Lecture : les élèves sans manuel (Non) ont tous le code 9 à qe6a_34 : ils n’étaient pas concernés. Ceux dont la réponse à qe6a_33 manque (6 ou 9) ont aussi le code 9 : pour eux, on ne peut rien déduire. Chez les élèves qui ont un manuel, un 6 ou un 9 serait une vraie réponse invalide ou non-réponse (le jeu simulé n’en contient pas).</p>
+<p>Au total, 43,8 % des élèves ne sont pas concernés par qe6a_34 (ou l’on ne sait pas s’ils l’étaient). Une analyse qui traiterait leur code 9 comme une non-réponse perdrait presque la moitié de l’échantillon, et pas au hasard.</p>
 <p>Le parcours avancé (A2) automatise ce contrôle pour toutes les questions filtrées avec pasec_controle_filtre().</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
@@ -1456,8 +1461,8 @@ display:block!important;
 </div>
 <aside class="notes">
 <p>Choix de l’atelier, à écrire dans l’annexe technique : un élève sans manuel (qe6a_33 = 2) ne peut pas ramener de manuel à la maison ; on lui donne la réponse « Non » (2).</p>
-<p>si_vide = la valeur donnée aux cases vides ; filtre = la condition qui désigne les élèves NON concernés. Les élèves dont qe6a_33 vaut 6 ou 9 restent NA à qe6a_34 : on ne sait pas s’ils étaient concernés.</p>
-<p>Lecture : il reste 99 NA à qe6a_34, contre 1575 cases vides avant recodage.</p>
+<p>si_vide = la valeur donnée aux élèves non concernés (leur code 9, ou une case vide) ; filtre = la condition qui les désigne. Les élèves dont qe6a_33 vaut 6 ou 9 restent NA à qe6a_34 : on ne sait pas s’ils étaient concernés.</p>
+<p>Lecture : il reste 99 NA à qe6a_34, contre 1575 codes 6 ou 9 avant recodage.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1522,7 +1527,7 @@ display:block!important;
 </div>
 <aside class="notes">
 <p>Premier contrôle : il ne reste aucun code réservé dans les variables de l’élève (l’âge, entre 8 et 29 ans dans le jeu simulé, ne contient ni 96 ni 99).</p>
-<p>Second contrôle : la part de NA par variable. En tête viennent les questions filtrées (qe6a_07_*, qe6a_38, qe6a_40, qe6a_18), vides pour les élèves non concernés. Ce n’est pas un problème de qualité des données, mais il faut savoir quelle population répond à chaque question.</p>
+<p>Second contrôle : la part de NA par variable. En tête viennent les questions filtrées (qe6a_07_*, qe6a_38, qe6a_40, qe6a_18) : le code 9 de leurs élèves non concernés est devenu NA. Ce n’est pas un problème de qualité des données, mais il faut savoir quelle population répond à chaque question.</p>
 <p>Ces taux sont non pondérés : ils décrivent l’échantillon. Le taux de non-réponse pondéré se calcule au TP 8 (pasec_taux_nr()).</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
@@ -1826,7 +1831,7 @@ display:block!important;
 </table>
 <aside class="notes">
 <p>Les messages sont ceux d’un R en anglais. Dans un R en français, « could not find function » devient « impossible de trouver la fonction ».</p>
-<p>Erreurs fréquentes notées dans le cahier de TP : appliquer « 9 = non-réponse » à une variable numérique ; joindre par ID_ECOLE seul. À ajouter : traiter la case vide d’une question filtrée comme une non-réponse (fiche A11, pièges).</p>
+<p>Erreurs fréquentes notées dans le cahier de TP : appliquer « 9 = non-réponse » à une variable numérique ; joindre par ID_ECOLE seul. À ajouter : traiter le 9 d’un élève non concerné par une question filtrée comme une non-réponse (fiche A11, pièges).</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1870,7 +1875,7 @@ display:block!important;
 <aside class="notes">
 <p>Questions du cahier de TP, à reprendre en fin de séance :</p>
 <ol type="1">
-<li><p>Pourquoi la case vide de qe6a_34 ne doit-elle pas être traitée comme une non-réponse ? Parce que l’élève n’était pas concerné (pas de manuel) : ce n’est pas une information manquante, et l’exclure retirerait de l’analyse les élèves sans manuel.</p></li>
+<li><p>Pourquoi le 9 d’un élève sans manuel à qe6a_34 ne doit-il pas être traité comme une non-réponse ? Parce que l’élève n’était pas concerné (pas de manuel) : ce n’est pas une information manquante, et l’exclure retirerait de l’analyse les élèves sans manuel.</p></li>
 <li><p>Pourquoi une école doit-elle être identifiée par ID_PAYS et ID_ECOLE ? Parce que les écoles sont numérotées dans chaque pays : le même numéro désigne trois écoles différentes dans le jeu simulé.</p></li>
 </ol>
 <p>Parcours avancé, A5 : 12,9 % des élèves n’ont de réponse ni à qp09 ni à qp19 (jeu simulé). Comparer leurs scores à ceux des autres avant d’utiliser qp09 dans une analyse.</p>
@@ -1907,7 +1912,7 @@ display:block!important;
 <td style="text-align: right;">3 600 élèves, 180 écoles, 3 pays, 253 variables</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Élèves avec une case vide à qe6a_34 (avant recodage)</td>
+<td style="text-align: left;">Élèves non concernés par qe6a_34 (qe6a_33 ≠ 1)</td>
 <td style="text-align: right;">43,8 %</td>
 </tr>
 <tr class="odd">
@@ -1952,13 +1957,26 @@ display:block!important;
 <h2>À retenir</h2>
 <div class="retenir">
 <ol type="1">
-<li><strong>Lire le dictionnaire avant de coder</strong> : un filtre change le sens d’une case vide.</li>
-<li><strong>6 (réponse invalide) et 9 (non-réponse) → NA</strong> ; une case vide signale un élève non concerné ; 9 ans d’ancienneté est une vraie valeur.</li>
+<li><strong>Lire le dictionnaire avant de coder</strong> : un filtre change le sens du code 9.</li>
+<li><strong>6 (réponse invalide) et 9 (non-réponse) → NA</strong> ; à une question filtrée, le 9 d’un élève non concerné n’est pas une non-réponse ; 9 ans d’ancienneté est une vraie valeur.</li>
 <li><strong>Une école = ID_PAYS + ID_ECOLE</strong> ; vérifier le nombre d’élèves après chaque jointure.</li>
 <li><strong>Chaque recodage est écrit</strong> dans l’annexe technique.</li>
 </ol>
 </div>
 <p><strong>Suite</strong> : TP 2, poids, valeurs plausibles et erreurs-types (mardi 26, 9 h 30).</p>
+<aside class="notes">
+<p>À faire reformuler par deux ou trois participants, avec leurs mots : pourquoi le 9 d’un élève sans manuel n’est pas une non-réponse (qe6a_34) ; ce que deviennent les codes 6 et 9, et pourquoi il faut lire le dictionnaire avant de traiter un 9 comme un code ; pourquoi une école s’identifie par deux variables. Lien avec la note : le tableau de vos 5 à 10 variables (code, question, modalités, filtre, recodage retenu) va dans l’annexe technique (section 8) ; il reprend et corrige la fiche « données et variables » du jalon 2.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 
 </section>
     </div>

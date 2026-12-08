@@ -1053,7 +1053,7 @@ margin-right: 0; }
 
 <section class="quarto-title-block center">
   <h1 class="title">E-Campus · Cours préparatoire 3 · Initiation à R pour l’analyse des données PASEC</h1>
-  <p class="subtitle">Capsules vidéo · J5-J9, du vendredi 15 au jeudi 21 janvier 2027 (10 h de travail)</p>
+  <p class="subtitle">Capsules vidéo · J5-J9, du vendredi 15 au jeudi 21 janvier 2027 (environ 12 h 40 pour un débutant, webinaires 2 et 3 compris)</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -1283,7 +1283,7 @@ display:block!important;
 }</style></aside>
 </section>
 <section class="slide level2">
-<h2>Recoder : codes 6 et 9, cases vides</h2>
+<h2>Recoder : codes 6 et 9, question filtrée</h2>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href aria-hidden="true" tabindex="-1"></a>eleves <span class="ot">&lt;-</span> eleves <span class="sc">|&gt;</span></span>
 <span id="cb9-2"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">ramene =</span> dplyr<span class="sc">::</span><span class="fu">case_when</span>(</span>
@@ -1302,7 +1302,7 @@ display:block!important;
 </div>
 </div>
 <aside class="notes">
-<p>Script : « La question qe6a_34 est vide pour les élèves sans manuel : ils ne le ramènent pas, on les code 0. Les codes 6, réponse invalide, et 9, non-réponse, deviennent des valeurs manquantes. Ne laissez jamais un 6 ou un 9 dans un calcul de moyenne. »</p>
+<p>Script : « Les élèves sans manuel ont le code 9 à qe6a_34 : la question ne les concernait pas. Ils ne ramènent pas de manuel, on les code 0. Pour les autres, les codes 6, réponse invalide, et 9, non-réponse, deviennent des valeurs manquantes. Ne laissez jamais un 6 ou un 9 dans un calcul de moyenne. »</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1365,6 +1365,19 @@ display:block!important;
 <li>L’erreur-type se calcule avec les <strong>100 poids de réplication</strong> et les <strong>5 valeurs plausibles</strong>.</li>
 <li>Les fonctions de l’atelier font tout cela : <code>pasec_design()</code>, <code>pasec_moyenne()</code>, <code>pasec_seuil()</code>.</li>
 </ul>
+<aside class="notes">
+<p>Script : « Les élèves de l’échantillon ne représentent pas tous le même nombre d’élèves : c’est ce que dit leur poids, rwgt0. Sans poids, on décrit les élèves tirés ; avec, les élèves du pays. Pour l’erreur-type, il faut en plus les 100 poids de réplication et les 5 valeurs plausibles. Vous n’avez pas à le programmer : pasec_design() déclare le plan, pasec_moyenne() et pasec_seuil() font le reste. Voyons la différence sur notre base. »</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
 </section>
 <section class="slide level2">
 <h2>Non pondéré ou pondéré</h2>
