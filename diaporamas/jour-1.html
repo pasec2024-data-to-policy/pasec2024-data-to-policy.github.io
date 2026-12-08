@@ -1597,7 +1597,30 @@ display:block!important;
 <span id="cb1-11"><a href aria-hidden="true" tabindex="-1"></a>plan <span class="ot">&lt;-</span> <span class="fu">pasec_design</span>(base)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <aside class="notes">
-<p>Les noms des variables de poids sont ceux du jeu simulé, à confirmer dans le dictionnaire des données PASEC2024.</p>
+<p>Noms vérifiés dans les dictionnaires PASEC2024 : rwgt0 (poids final) et rwgt1 à rwgt100 en fin de primaire (50 répliques en 2e année, 90 au collège). Activité A12 : fiche A12 et script tp-r/activites/a12_ponderation (le JK2 « à la main » sur 4 écoles, puis le même calcul avec pasec_design() et pasec_moyenne()).</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
+<h2>A12 · À vous : le JK2 à la main (fiche A12)</h2>
+<p>En binôme, sur la fiche d’exercice : 4 écoles, 2 paires, 12 élèves.</p>
+<ul>
+<li>Moyenne non pondérée, puis moyenne pondérée θ0</li>
+<li>Poids des deux répliques, puis θ1 et θ2</li>
+<li>Variance JK2 = somme des (θr − θ0)², erreur-type, intervalle de confiance</li>
+<li>Dans R : le même calcul avec <code>survey::svrepdesign(type = &quot;JK2&quot;)</code>, puis sur un pays avec <code>pasec_design()</code></li>
+</ul>
+<aside class="notes">
+<p>Fiche A12 : 20 minutes de calcul à la main, 30 minutes dans R (script tp-r/activites/a12_ponderation), 10 minutes de synthèse. Messages à faire ressortir : une réplique modifie les poids de deux écoles seulement ; l’erreur-type par répliques est bien plus grande que l’erreur-type « naïve » qui ignore le tirage par écoles (effet de plan) ; les cinq valeurs plausibles se combinent par la règle de Rubin.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
