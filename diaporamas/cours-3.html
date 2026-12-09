@@ -1458,13 +1458,13 @@ display:block!important;
 <pre><code># A tibble: 3 × 3
   milieu      pct_echantillon pct_population
   &lt;fct&gt;                 &lt;dbl&gt;          &lt;dbl&gt;
-1 Urbain                 33.3           10.2
-2 Semi-urbain            23.3           20.2
-3 Rural                  43.3           69.7</code></pre>
+1 Urbain                 28.6           25.3
+2 Semi-urbain            19.9           17.8
+3 Rural                  51.6           56.9</code></pre>
 </div>
 </div>
 <aside class="notes">
-<p>Jeu simulé de l’atelier (pas des résultats PASEC). Les écoles urbaines, plus grandes, ont plus de chances d’être tirées (tirage proportionnel à la taille), et toutes les écoles fournissent à peu près le même nombre d’élèves : le milieu urbain pèse environ un tiers de l’échantillon, mais seulement un dixième de la population. Le poids rétablit les proportions de la population.</p>
+<p>PASEC2024, Sénégal (calculs de l’atelier). Les écoles urbaines, plus grandes, ont plus de chances d’être tirées (tirage proportionnel à la taille), et toutes les écoles fournissent à peu près le même nombre d’élèves : le milieu urbain pèse 29 % de l’échantillon, mais seulement 25 % de la population. Le poids rétablit les proportions de la population.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1486,11 +1486,11 @@ display:block!important;
 <span id="cb3-4"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">round</span>(<span class="dv">1</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>non_ponderee     ponderee 
-       506.4        491.5 </code></pre>
+       544.7        543.4 </code></pre>
 </div>
 </div>
 <aside class="notes">
-<p>Jeu simulé, première valeur plausible seulement (pour l’illustration ; dans une analyse, on combine les 5 valeurs plausibles avec pasec_moyenne()). Sans poids, la moyenne est surestimée d’environ 15 points, parce que les élèves urbains, en moyenne plus forts, sont sur-représentés dans l’échantillon. Message pour les participants : un chiffre non pondéré n’est pas un résultat PASEC, même s’il « ressemble » au bon ordre de grandeur.</p>
+<p>Sénégal, première valeur plausible seulement (pour l’illustration ; dans une analyse, on combine les 5 valeurs plausibles avec pasec_moyenne()). Sans poids, la moyenne est surestimée d’environ 1 points, parce que les élèves urbains, en moyenne plus forts, sont sur-représentés dans l’échantillon. Message pour les participants : un chiffre non pondéré n’est pas un résultat PASEC, même s’il « ressemble » au bon ordre de grandeur.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1510,16 +1510,14 @@ display:block!important;
 <span id="cb5-2"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(PAYS, eleves, population,</span>
 <span id="cb5-3"><a href aria-hidden="true" tabindex="-1"></a>                rapport_max_min, n_efficace)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 3 × 5
-  PAYS   eleves population rapport_max_min n_efficace
-  &lt;chr&gt;   &lt;int&gt;      &lt;dbl&gt;           &lt;dbl&gt;      &lt;dbl&gt;
-1 Pays A   1200      67296            21.6        829
-2 Pays B   1200      62761            17.1        856
-3 Pays C   1200      67971            22.8        794</code></pre>
+<pre><code># A tibble: 1 × 5
+  PAYS    eleves population rapport_max_min n_efficace
+  &lt;chr&gt;    &lt;int&gt;      &lt;dbl&gt;           &lt;dbl&gt;      &lt;dbl&gt;
+1 SENEGAL   4805     341756            67.4       2840</code></pre>
 </div>
 </div>
 <aside class="notes">
-<p>Jeu simulé. n_efficace est l’effectif « efficace » de Kish : n / (1 + CV² des poids). Avec 1 200 élèves et des poids dont le plus grand vaut 17 à 23 fois le plus petit, l’échantillon a la précision d’environ 800 élèves tirés avec des poids égaux, avant même de tenir compte du regroupement par école. Le manuel d’échantillonnage (section 4.6) demande de calculer le coefficient de variation des poids et d’explorer les données s’il est trop élevé.</p>
+<p>PASEC2024, Sénégal. n_efficace est l’effectif « efficace » de Kish : n / (1 + CV² des poids). Avec 4 805 élèves et des poids dont le plus grand vaut 67 fois le plus petit, l’échantillon a la précision d’environ 2 800 élèves tirés avec des poids égaux, avant même de tenir compte du regroupement par école. Le manuel d’échantillonnage (section 4.6) demande de calculer le coefficient de variation des poids et d’explorer les données s’il est trop élevé.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1641,15 +1639,15 @@ display:block!important;
 <pre><code># A tibble: 5 × 5
   variable invalide_pct non_reponse_pct vide_pct total_pondere_pct
   &lt;chr&gt;           &lt;dbl&gt;           &lt;dbl&gt;    &lt;dbl&gt;             &lt;dbl&gt;
-1 qp19              0.5             2.7     12.8              15.9
-2 qp30              0.4             2.8     12.8              15.8
-3 qp05              0.5             2.1     12.8              15.2
-4 qe6a_39           0.7             2.4      0                 3  
-5 qe6a_14           0.6             2.5      0                 2.9</code></pre>
+1 qp19              0.4             3.3      5.5              10  
+2 qp30              0.5             2.3      5.5               9.2
+3 qp05              0.4             1.2      5.5               8  
+4 qe6a_14           3.2             1.5      0                 4.8
+5 qe6a_39           0.3             2.6      0                 2.9</code></pre>
 </div>
 </div>
 <aside class="notes">
-<p>Jeu simulé. invalide_pct = codes 6 ; non_reponse_pct = codes 9 ; vide_pct = cases vides (questionnaire non retourné, ou question filtrée de l’enseignant ou du directeur). Dans le questionnaire élève, les non-concernés d’une question filtrée ont le code 9 : l’argument filtres de pasec_taux_nr() les compte à part. Dans le jeu simulé, environ 13 % des questionnaires parents ne sont pas revenus : toutes les variables qp_ ont donc au moins 13 % de manquants, contre 3 % pour le questionnaire élève. Les codes à lire dans le dictionnaire PASEC2024 : 6 = réponse invalide, 9 = non-réponse (96/99 ou 996/999 selon la largeur).</p>
+<p>PASEC2024, Sénégal. invalide_pct = codes 6 ; non_reponse_pct = codes 9 ; vide_pct = cases vides (questionnaire non retourné, ou question filtrée de l’enseignant ou du directeur). Dans le questionnaire élève, les non-concernés d’une question filtrée ont le code 9 : l’argument filtres de pasec_taux_nr() les compte à part. Ici, environ 6 % des questionnaires parents ne sont pas revenus (cases vides) : toutes les variables qp_ ont donc au moins 6 % de manquants, contre 5 % au plus pour les deux questions du questionnaire élève. Les codes à lire dans le dictionnaire PASEC2024 : 6 = réponse invalide, 9 = non-réponse (96/99 ou 996/999 selon la largeur).</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1673,15 +1671,17 @@ display:block!important;
 <span id="cb9-6"><a href aria-hidden="true" tabindex="-1"></a>  <span class="at">controles =</span> <span class="fu">c</span>(<span class="st">&quot;SES&quot;</span>, <span class="st">&quot;milieu&quot;</span>)) <span class="sc">|&gt;</span></span>
 <span id="cb9-7"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(estimation_brut, p_valeur_brut,</span>
 <span id="cb9-8"><a href aria-hidden="true" tabindex="-1"></a>                estimation_controle, p_valeur_controle)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 1 × 4
   estimation_brut p_valeur_brut estimation_controle p_valeur_controle
             &lt;dbl&gt;         &lt;dbl&gt;               &lt;dbl&gt;             &lt;dbl&gt;
-1           -6.01         0.262               -8.42            0.0842</code></pre>
+1           -25.8      0.000149               -24.6          0.000109</code></pre>
 </div>
 </div>
 <aside class="notes">
-<p>Jeu simulé. Écart de score entre les élèves dont le questionnaire parents manque et les autres : environ −6 points, non significatif ; −8 à niveau socio-économique et milieu égaux, non significatif non plus. Lecture : rien n’indique ici que les non-répondants soient plus faibles, mais l’absence d’écart significatif ne prouve pas l’absence de biais. Avec les vraies données, si l’écart est significatif, le dire dans la note et l’annexe : les résultats tirés du questionnaire parents décrivent les familles qui l’ont rendu.</p>
+<p>Sénégal. Écart de score entre les élèves dont le questionnaire parents manque et les autres : environ −26 points, significatif ; −25 à niveau socio-économique et milieu égaux, significatif. Lecture : l’écart est établi ; le dire dans la note et l’annexe. Dans tous les cas, les résultats tirés du questionnaire parents décrivent les familles qui l’ont rendu.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1797,11 +1797,11 @@ display:block!important;
 1 Doublons de ID_TOT                                    0
 2 Réponse valide à qe6a_34 alors que qe6a_33 ≠ Oui      0
 3 qe6a_34 vide alors que qe6a_33 = Oui                  0
-4 qe6a_02 hors de [8 ; 18]                              0</code></pre>
+4 qe6a_02 hors de [8 ; 18]                              5</code></pre>
 </div>
 </div>
 <aside class="notes">
-<p>Jeu simulé, fichier fourni (le TP 8 travaille sur une copie où des anomalies ont été cachées). ID_TOT est l’identifiant unique de l’élève dans le fichier PASEC2024. Attention : ID_ELEVE seul n’est pas unique, il est numéroté dans chaque pays ; le tester seul sur plusieurs pays « trouverait » des milliers de doublons (3 600 dans le jeu simulé). Il faut alors la clé c(“ID_PAYS”, “ID_ELEVE”). Un vrai doublon vient le plus souvent d’une jointure mal faite ; une incohérence de filtre, d’un recodage qui a donné une réponse à un élève non concerné.</p>
+<p>PASEC2024, Sénégal : fichier diffusé (le TP 8 travaille sur une copie où des anomalies ont été cachées). ID_TOT est l’identifiant unique de l’élève dans le fichier PASEC2024. Attention : ID_ELEVE seul n’est pas unique, il est numéroté dans chaque pays ; le tester seul sur plusieurs pays « trouverait » des doublons (86 352 lignes sur les 16 pays). Il faut alors la clé c(“ID_PAYS”, “ID_ELEVE”). Un vrai doublon vient le plus souvent d’une jointure mal faite ; une incohérence de filtre, d’un recodage qui a donné une réponse à un élève non concerné.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -2180,16 +2180,14 @@ display:block!important;
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_controle_repliques</span>(eleves)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 3 × 4
-  PAYS   ecoles repliques_actives valeurs_hors_jk2
-  &lt;chr&gt;   &lt;int&gt;             &lt;int&gt;            &lt;int&gt;
-1 Pays A     60                30                0
-2 Pays B     60                30                0
-3 Pays C     60                30                0</code></pre>
+<pre><code># A tibble: 1 × 4
+  PAYS    ecoles repliques_actives valeurs_hors_jk2
+  &lt;chr&gt;    &lt;int&gt;             &lt;int&gt;            &lt;int&gt;
+1 SENEGAL    194                98                0</code></pre>
 </div>
 </div>
 <aside class="notes">
-<p>Jeu simulé. Principe de la méthode JK2 : les écoles sont regroupées par paires dans les strates ; chaque réplique retire une école d’une paire (poids 0) et double le poids de l’autre (poids × 2). On attend donc, dans chaque pays, environ une réplique active par paire d’écoles (60 écoles → 30 répliques actives ; les autres répliques recopient le poids final) et aucune valeur autre que 0, 1 ou 2 fois le poids final. Source : manuel d’échantillonnage PASEC2024, section 5.6.</p>
+<p>PASEC2024, Sénégal. Principe de la méthode JK2 : les écoles sont regroupées par paires dans les strates ; chaque réplique retire une école d’une paire (poids 0) et double le poids de l’autre (poids × 2). On attend donc, dans chaque pays, environ une réplique active par paire d’écoles (ici 194 écoles → 98 répliques actives ; les autres répliques recopient le poids final) et aucune valeur autre que 0, 1 ou 2 fois le poids final. Source : manuel d’échantillonnage PASEC2024, section 5.6.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;

@@ -1193,7 +1193,7 @@ display:block!important;
 </div>
 </div>
 <aside class="notes">
-<p>qe6a_33 : « as-tu un manuel de lecture ? » (1 = oui, 2 = non, 6 = réponse invalide, 9 = non-réponse). La 2e ligne compte les 6 et les 9 comme des « non » : la part d’élèves avec manuel est sous-estimée. La 3e ligne les écarte. Pour qe6a_34 (« peux-tu ramener ton manuel ? »), les élèves sans manuel ont le code 9, comme les non-répondants : les coder « non » est un choix défendable, mais il faut le décider et l’écrire. Dans vos scripts, la première ligne s’écrit eleves &lt;- pasec_lire(“eleves”).</p>
+<p>qe6a_33 : « as-tu un manuel de lecture ? » (1 = oui, 2 = non, 6 = réponse invalide, 9 = non-réponse). La 2e ligne compte les 6 et les 9 comme des « non » : la part d’élèves avec manuel est sous-estimée. La 3e ligne les écarte. Pour qe6a_34 (« peux-tu ramener ton manuel ? »), les élèves sans manuel ont le code 9, comme les non-répondants : les coder « non » est un choix défendable, mais il faut le décider et l’écrire. Dans vos scripts, la première ligne s’écrit eleves &lt;- pasec_lire(“eleves”). Tableau tiré du fichier élèves du jeu simulé de l’atelier.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1224,12 +1224,12 @@ display:block!important;
 <pre><code># A tibble: 2 × 4
   fille eleves score seuil
   &lt;dbl&gt;  &lt;int&gt; &lt;dbl&gt; &lt;dbl&gt;
-1     0   1796  501.  42.3
-2     1   1804  512.  47.3</code></pre>
+1     0   2089  543.  61.0
+2     1   2716  546.  63.0</code></pre>
 </div>
 </div>
 <aside class="notes">
-<p>Taper le code en direct en expliquant : group_by découpe, summarise résume. Demander dans la discussion : « que décrit ce tableau : l’échantillon ou la population ? ».</p>
+<p>Taper le code en direct en expliquant : group_by découpe, summarise résume. Demander dans la discussion : « que décrit ce tableau : l’échantillon ou la population ? ». Chiffres affichés aux étapes 1 à 3 : PASEC2024, Sénégal (calculs de l’atelier) ; en direct, la démonstration tourne sur le jeu simulé du projet tp-r.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1255,8 +1255,8 @@ display:block!important;
 <pre><code># A tibble: 2 × 3
   fille score seuil
   &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;
-1     0  486.  36.5
-2     1  497.  40.5</code></pre>
+1     0  541.  61.0
+2     1  545.  62.7</code></pre>
 </div>
 </div>
 <aside class="notes">
@@ -1284,8 +1284,8 @@ display:block!important;
 <pre><code># A tibble: 2 × 5
   terme estimation erreur_type ic_bas ic_haut
   &lt;chr&gt;      &lt;dbl&gt;       &lt;dbl&gt;  &lt;dbl&gt;   &lt;dbl&gt;
-1 0           36.2        2.31   31.6    40.7
-2 1           41.9        2.38   37.2    46.5</code></pre>
+1 0           62.1        2.46   57.3    66.9
+2 1           62.8        2.36   58.2    67.4</code></pre>
 </div>
 </div>
 <aside class="notes">
