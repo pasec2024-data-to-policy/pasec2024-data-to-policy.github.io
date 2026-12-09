@@ -1437,19 +1437,54 @@ display:block!important;
 }</style></aside>
 </section>
 <section class="slide level2">
+<h2>Étape 7 bis · Contexte ou moyens ?</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href aria-hidden="true" tabindex="-1"></a>base<span class="sc">$</span>ind_moyens_std <span class="ot">&lt;-</span> <span class="fu">pasec_standardiser</span>(</span>
+<span id="cb15-2"><a href aria-hidden="true" tabindex="-1"></a>  base<span class="sc">$</span>ind_moyens, base<span class="sc">$</span>rwgt0)</span>
+<span id="cb15-3"><a href aria-hidden="true" tabindex="-1"></a>plan_i <span class="ot">&lt;-</span> <span class="fu">pasec_cas_complets</span>(<span class="fu">pasec_design</span>(base),</span>
+<span id="cb15-4"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">&quot;SES_std&quot;</span>, <span class="st">&quot;ind_moyens_std&quot;</span>, <span class="st">&quot;PAYS&quot;</span>))</span>
+<span id="cb15-5"><a href aria-hidden="true" tabindex="-1"></a>purrr<span class="sc">::</span><span class="fu">map_dfr</span>(<span class="fu">c</span>(<span class="st">&quot;SES_std&quot;</span>, <span class="st">&quot;ind_moyens_std&quot;</span>),</span>
+<span id="cb15-6"><a href aria-hidden="true" tabindex="-1"></a>  \(v) <span class="fu">pasec_ecart</span>(plan_i, <span class="st">&quot;LECT&quot;</span>, v,</span>
+<span id="cb15-7"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">controles =</span> <span class="st">&quot;PAYS&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb15-8"><a href aria-hidden="true" tabindex="-1"></a>    dplyr<span class="sc">::</span><span class="fu">filter</span>(terme <span class="sc">==</span> v)) <span class="sc">|&gt;</span></span>
+<span id="cb15-9"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(terme, estimation, erreur_type)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 3
+  terme          estimation erreur_type
+  &lt;chr&gt;               &lt;dbl&gt;       &lt;dbl&gt;
+1 SES_std             36.3         1.90
+2 ind_moyens_std       9.88        2.05</code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>Consigne de la fiche A23 : « lequel de vos indices est le plus lié aux acquis ? ». Les deux indices sont mis sur la même échelle (écart-type pondéré = 1, pasec_standardiser()) : un coefficient se lit « points de score pour un écart-type d’indice en plus », à pays donné, sur le même échantillon.</p>
+<p>Le corrigé (section 1 bis) ajoute le modèle qui contient les deux indices : ce qui reste de chacun à niveau égal de l’autre. Les deux indices sont liés (familles aisées, écoles mieux dotées) : la baisse d’un coefficient signale ce lien, pas qu’un indice « agit » à travers l’autre. Et l’indice de moyens mêle l’élève et l’école (TP 3) : le dire avant de comparer.</p>
+<style type="text/css">
+span.MJX_Assistive_MathML {
+position:absolute!important;
+clip: rect(1px, 1px, 1px, 1px);
+padding: 1px 0 0 0!important;
+border: 0!important;
+height: 1px!important;
+width: 1px!important;
+overflow: hidden!important;
+display:block!important;
+}</style></aside>
+</section>
+<section class="slide level2">
 <h2>Étape 8 · Régression logistique : atteindre le seuil</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href aria-hidden="true" tabindex="-1"></a>logit <span class="ot">&lt;-</span> <span class="fu">pasec_pv</span>(</span>
-<span id="cb15-2"><a href aria-hidden="true" tabindex="-1"></a>  plan, <span class="fu">pasec_vars</span>(<span class="st">&quot;LECT&quot;</span>, <span class="st">&quot;seuil&quot;</span>),</span>
-<span id="cb15-3"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">quote</span>(survey<span class="sc">::</span><span class="fu">svyglm</span>(</span>
-<span id="cb15-4"><a href aria-hidden="true" tabindex="-1"></a>    score <span class="sc">~</span> fille <span class="sc">+</span> SES_std <span class="sc">+</span> prescolaire <span class="sc">+</span></span>
-<span id="cb15-5"><a href aria-hidden="true" tabindex="-1"></a>      redouble <span class="sc">+</span> faim_souvent <span class="sc">+</span> milieu <span class="sc">+</span> PAYS,</span>
-<span id="cb15-6"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">design =</span> design,</span>
-<span id="cb15-7"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">family =</span> stats<span class="sc">::</span><span class="fu">quasibinomial</span>())))</span>
-<span id="cb15-8"><a href aria-hidden="true" tabindex="-1"></a>res_logit <span class="ot">&lt;-</span> <span class="fu">pasec_tableau</span>(logit) <span class="sc">|&gt;</span></span>
-<span id="cb15-9"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">odds_ratio =</span> <span class="fu">exp</span>(estimation),</span>
-<span id="cb15-10"><a href aria-hidden="true" tabindex="-1"></a>                <span class="at">or_ic_bas  =</span> <span class="fu">exp</span>(ic_bas),</span>
-<span id="cb15-11"><a href aria-hidden="true" tabindex="-1"></a>                <span class="at">or_ic_haut =</span> <span class="fu">exp</span>(ic_haut))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href aria-hidden="true" tabindex="-1"></a>logit <span class="ot">&lt;-</span> <span class="fu">pasec_pv</span>(</span>
+<span id="cb17-2"><a href aria-hidden="true" tabindex="-1"></a>  plan, <span class="fu">pasec_vars</span>(<span class="st">&quot;LECT&quot;</span>, <span class="st">&quot;seuil&quot;</span>),</span>
+<span id="cb17-3"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">quote</span>(survey<span class="sc">::</span><span class="fu">svyglm</span>(</span>
+<span id="cb17-4"><a href aria-hidden="true" tabindex="-1"></a>    score <span class="sc">~</span> fille <span class="sc">+</span> SES_std <span class="sc">+</span> prescolaire <span class="sc">+</span></span>
+<span id="cb17-5"><a href aria-hidden="true" tabindex="-1"></a>      redouble <span class="sc">+</span> faim_souvent <span class="sc">+</span> milieu <span class="sc">+</span> PAYS,</span>
+<span id="cb17-6"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">design =</span> design,</span>
+<span id="cb17-7"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">family =</span> stats<span class="sc">::</span><span class="fu">quasibinomial</span>())))</span>
+<span id="cb17-8"><a href aria-hidden="true" tabindex="-1"></a>res_logit <span class="ot">&lt;-</span> <span class="fu">pasec_tableau</span>(logit) <span class="sc">|&gt;</span></span>
+<span id="cb17-9"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">odds_ratio =</span> <span class="fu">exp</span>(estimation),</span>
+<span id="cb17-10"><a href aria-hidden="true" tabindex="-1"></a>                <span class="at">or_ic_bas  =</span> <span class="fu">exp</span>(ic_bas),</span>
+<span id="cb17-11"><a href aria-hidden="true" tabindex="-1"></a>                <span class="at">or_ic_haut =</span> <span class="fu">exp</span>(ic_haut))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <aside class="notes">
 <p>Partie 2 du script. pasec_vars(“LECT”, “seuil”) donne LECT_SEUIL1 à LECT_SEUIL5 : pour chaque valeur plausible, 1 si le score est strictement supérieur à 518,37, sinon 0 (créées par pasec_design()). pasec_pv() exécute le modèle sur chacune, avec les répliques, puis combine (Rubin). Dans quote(), le plan s’appelle design et la variable de score s’appelle score. quasibinomial plutôt que binomial : avec des poids, binomial() produit l’avertissement « non-integer #successes ». Les estimations sont identiques. Les coefficients sont en log de cote : exp() les transforme en odds ratios. Essentiel : les ___ sont stats::quasibinomial() et exp.</p>
@@ -1562,10 +1597,10 @@ display:block!important;
 <section class="slide level2">
 <h2>Étape 9 · Part de la variance entre écoles</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_decomposition_variance</span>(base, <span class="st">&quot;LECT&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb16-2"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(<span class="fu">grepl</span>(<span class="st">&quot;part_inter&quot;</span>, terme)) <span class="sc">|&gt;</span></span>
-<span id="cb16-3"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(terme, estimation,</span>
-<span id="cb16-4"><a href aria-hidden="true" tabindex="-1"></a>                erreur_type, ic_bas, ic_haut)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_decomposition_variance</span>(base, <span class="st">&quot;LECT&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb18-2"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(<span class="fu">grepl</span>(<span class="st">&quot;part_inter&quot;</span>, terme)) <span class="sc">|&gt;</span></span>
+<span id="cb18-3"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(terme, estimation,</span>
+<span id="cb18-4"><a href aria-hidden="true" tabindex="-1"></a>                erreur_type, ic_bas, ic_haut)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 3 × 5
   terme                estimation erreur_type ic_bas ic_haut
@@ -1592,12 +1627,12 @@ display:block!important;
 <section class="slide level2">
 <h2>Étape 10 · Après contrôles</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href aria-hidden="true" tabindex="-1"></a>ctrl <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;SES&quot;</span>, <span class="st">&quot;milieu&quot;</span>, <span class="st">&quot;statut_ecole&quot;</span>,</span>
-<span id="cb18-2"><a href aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;francais_souvent&quot;</span>)</span>
-<span id="cb18-3"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_decomposition_variance</span>(base, <span class="st">&quot;LECT&quot;</span>,</span>
-<span id="cb18-4"><a href aria-hidden="true" tabindex="-1"></a>                             <span class="at">controles =</span> ctrl) <span class="sc">|&gt;</span></span>
-<span id="cb18-5"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(<span class="fu">grepl</span>(<span class="st">&quot;part_inter&quot;</span>, terme)) <span class="sc">|&gt;</span></span>
-<span id="cb18-6"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(terme, estimation, erreur_type)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href aria-hidden="true" tabindex="-1"></a>ctrl <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;SES&quot;</span>, <span class="st">&quot;milieu&quot;</span>, <span class="st">&quot;statut_ecole&quot;</span>,</span>
+<span id="cb20-2"><a href aria-hidden="true" tabindex="-1"></a>          <span class="st">&quot;francais_souvent&quot;</span>)</span>
+<span id="cb20-3"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_decomposition_variance</span>(base, <span class="st">&quot;LECT&quot;</span>,</span>
+<span id="cb20-4"><a href aria-hidden="true" tabindex="-1"></a>                             <span class="at">controles =</span> ctrl) <span class="sc">|&gt;</span></span>
+<span id="cb20-5"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(<span class="fu">grepl</span>(<span class="st">&quot;part_inter&quot;</span>, terme)) <span class="sc">|&gt;</span></span>
+<span id="cb20-6"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(terme, estimation, erreur_type)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 3 × 3
   terme                estimation erreur_type
@@ -1680,16 +1715,16 @@ display:block!important;
 <section class="slide level2">
 <h2>Étape 11 (avancé) · Modèle multiniveau pondéré</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href aria-hidden="true" tabindex="-1"></a>icc <span class="ot">&lt;-</span> purrr<span class="sc">::</span><span class="fu">map_dbl</span>(PASEC<span class="sc">$</span>pv<span class="sc">$</span>LECT, \(pv) {</span>
-<span id="cb20-2"><a href aria-hidden="true" tabindex="-1"></a>  m0 <span class="ot">&lt;-</span> WeMix<span class="sc">::</span><span class="fu">mix</span>(   <span class="co"># pays contrôlé s&#39;il y en a plusieurs</span></span>
-<span id="cb20-3"><a href aria-hidden="true" tabindex="-1"></a>    stats<span class="sc">::</span><span class="fu">as.formula</span>(<span class="fu">paste</span>(pv, <span class="st">&quot;~ PAYS + (1 | ecole)&quot;</span>)),</span>
-<span id="cb20-4"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> donnees_mix,</span>
-<span id="cb20-5"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">weights =</span> <span class="fu">c</span>(<span class="st">&quot;poids_eleve_cond&quot;</span>, <span class="st">&quot;poids_ecole&quot;</span>))</span>
-<span id="cb20-6"><a href aria-hidden="true" tabindex="-1"></a>  v <span class="ot">&lt;-</span> m0<span class="sc">$</span>varDF       <span class="co"># composantes lues par leur nom</span></span>
-<span id="cb20-7"><a href aria-hidden="true" tabindex="-1"></a>  inter <span class="ot">&lt;-</span> v<span class="sc">$</span>vcov[v<span class="sc">$</span>grp <span class="sc">==</span> <span class="st">&quot;ecole&quot;</span>][<span class="dv">1</span>]</span>
-<span id="cb20-8"><a href aria-hidden="true" tabindex="-1"></a>  inter <span class="sc">/</span> (inter <span class="sc">+</span> v<span class="sc">$</span>vcov[v<span class="sc">$</span>grp <span class="sc">==</span> <span class="st">&quot;Residual&quot;</span>][<span class="dv">1</span>])</span>
-<span id="cb20-9"><a href aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb20-10"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(icc)   <span class="co"># corrélation intra-école, 5 PV</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href aria-hidden="true" tabindex="-1"></a>icc <span class="ot">&lt;-</span> purrr<span class="sc">::</span><span class="fu">map_dbl</span>(PASEC<span class="sc">$</span>pv<span class="sc">$</span>LECT, \(pv) {</span>
+<span id="cb22-2"><a href aria-hidden="true" tabindex="-1"></a>  m0 <span class="ot">&lt;-</span> WeMix<span class="sc">::</span><span class="fu">mix</span>(   <span class="co"># pays contrôlé s&#39;il y en a plusieurs</span></span>
+<span id="cb22-3"><a href aria-hidden="true" tabindex="-1"></a>    stats<span class="sc">::</span><span class="fu">as.formula</span>(<span class="fu">paste</span>(pv, <span class="st">&quot;~ PAYS + (1 | ecole)&quot;</span>)),</span>
+<span id="cb22-4"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> donnees_mix,</span>
+<span id="cb22-5"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">weights =</span> <span class="fu">c</span>(<span class="st">&quot;poids_eleve_cond&quot;</span>, <span class="st">&quot;poids_ecole&quot;</span>))</span>
+<span id="cb22-6"><a href aria-hidden="true" tabindex="-1"></a>  v <span class="ot">&lt;-</span> m0<span class="sc">$</span>varDF       <span class="co"># composantes lues par leur nom</span></span>
+<span id="cb22-7"><a href aria-hidden="true" tabindex="-1"></a>  inter <span class="ot">&lt;-</span> v<span class="sc">$</span>vcov[v<span class="sc">$</span>grp <span class="sc">==</span> <span class="st">&quot;ecole&quot;</span>][<span class="dv">1</span>]</span>
+<span id="cb22-8"><a href aria-hidden="true" tabindex="-1"></a>  inter <span class="sc">/</span> (inter <span class="sc">+</span> v<span class="sc">$</span>vcov[v<span class="sc">$</span>grp <span class="sc">==</span> <span class="st">&quot;Residual&quot;</span>][<span class="dv">1</span>])</span>
+<span id="cb22-9"><a href aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb22-10"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(icc)   <span class="co"># corrélation intra-école, 5 PV</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <aside class="notes">
 <p>Partie 4 du script, non exécutée dans ce diaporama (package WeMix requis, calcul long). donnees_mix vient de pasec_poids_niveaux(base) : les fichiers PASEC2024 ne donnent que le poids final de l’élève (rwgt0). La fonction en déduit un poids d’école et un poids conditionnel de l’élève à partir de l’effectif inscrit déclaré par l’enseignant (qep_23a + qep_23b). C’est une approximation, à signaler dans l’annexe technique. L’école est identifiée par pays + numéro (paste(ID_PAYS, ID_ECOLE)). Pourquoi « PAYS » dans le modèle vide : avec plusieurs pays, les écarts de niveau ENTRE pays seraient comptés comme de la variance entre écoles et gonfleraient la corrélation intra-école. Avec un seul pays, le corrigé retire ce terme (un facteur à un seul niveau provoque une erreur). Le corrigé estime ensuite le modèle complet sur chaque valeur plausible et combine les 5 résultats avec pasec_rubin().</p>
