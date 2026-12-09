@@ -1201,11 +1201,11 @@ display:block!important;
 <h2>Trois pièges à éviter</h2>
 <ul>
 <li><strong>Le chevauchement des intervalles</strong> ne permet pas de conclure : deux intervalles à 95 % qui se chevauchent peuvent correspondre à une différence significative. On teste la différence avec <strong>son</strong> erreur-type.</li>
-<li><strong>Les comparaisons multiples</strong> : avec 14 pays, il y a 91 paires ; au seuil de 5 %, environ 4 paires paraissent « significatives » par hasard. La <strong>correction de Bonferroni</strong> élargit les intervalles en conséquence.</li>
-<li><strong>Le classement</strong> : « 2e sur 14 » n’a pas de sens si l’écart avec les voisins n’est pas significatif. On donne des <strong>rangs plausibles</strong>.</li>
+<li><strong>Les comparaisons multiples</strong> : avec 16 pays, il y a 120 paires ; au seuil de 5 %, environ 6 paires paraissent « significatives » par hasard. La <strong>correction de Bonferroni</strong> élargit les intervalles en conséquence.</li>
+<li><strong>Le classement</strong> : « 2e sur 16 » n’a pas de sens si l’écart avec les voisins n’est pas significatif. On donne des <strong>rangs plausibles</strong>.</li>
 </ul>
 <aside class="notes">
-<p>Le calcul des 91 paires : 14 × 13 / 2 = 91 ; 5 % de 91 ≈ 4,6. Bonferroni : on teste chaque paire au seuil 5 % / nombre de paires, ce qui revient à multiplier la p-valeur par le nombre de paires. C’est une correction prudente : elle réduit les faux positifs mais fait perdre des différences réelles. Le jeu simulé n’a que 3 pays (3 paires) : la correction y change peu de chose ; avec les 16 pays de PASEC2024, il y aurait 120 paires.</p>
+<p>Le calcul des 120 paires : 16 × 15 / 2 = 120 ; 5 % de 120 = 6. Bonferroni : on teste chaque paire au seuil 5 % / nombre de paires, ce qui revient à multiplier la p-valeur par le nombre de paires. C’est une correction prudente : elle réduit les faux positifs mais fait perdre des différences réelles. Le jeu simulé n’a que 3 pays (3 paires) : la correction y change peu de chose ; avec les 16 pays de PASEC2024, il y aurait 120 paires.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1921,7 +1921,7 @@ display:block!important;
 </tbody>
 </table>
 <aside class="notes">
-<p>Les messages d’erreur de R s’affichent en anglais ou en français selon la langue de l’installation. Autres erreurs de méthode, déjà vues : comparer un pays à la moyenne avec √(e.-t.pays² + e.-t.moyenne²) (le pays fait partie de la moyenne : utiliser pasec_ecart_moyenne) ; multiplier les comparaisons sans correction ; écrire un classement (« 2e sur 14 ») sans rangs plausibles ; calculer soi-même une évolution 2019-2025 sans l’erreur de liaison.</p>
+<p>Les messages d’erreur de R s’affichent en anglais ou en français selon la langue de l’installation. Autres erreurs de méthode, déjà vues : comparer un pays à la moyenne avec √(e.-t.pays² + e.-t.moyenne²) (le pays fait partie de la moyenne : utiliser pasec_ecart_moyenne) ; multiplier les comparaisons sans correction ; écrire un classement (« 2e sur 16 ») sans rangs plausibles ; calculer soi-même une évolution 2019-2025 sans l’erreur de liaison.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
