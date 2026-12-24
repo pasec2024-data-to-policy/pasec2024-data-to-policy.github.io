@@ -215,6 +215,8 @@ for cle, code, titre in [
         ("f_a35", "A35", "Évaluation finale : remise de la note")]:
     res(cle, f"Fiche {code} · {titre}", f"docs/Fiche_{code}.pdf", cat="fiche")
 res("items_c1", "C1 · Neuf items du PASEC : support de l'exercice", "docs/Items_PASEC_cours1.pdf", cat="exo")
+res("items_c1_corr", "C1 · Neuf items du PASEC : corrigé et guide d'animation", "docs/Items_PASEC_cours1_corrige.docx",
+    "Réponses, processus et niveau PASEC de chaque item. À ouvrir après avoir répondu aux items.", "exo")
 res("ex_a12", "A12 · Exercice : le JK2 à la main", "docs/Exercice_A12_JK2_a_la_main.docx", cat="exo")
 res("grille_cadrage", "AC · Grille de revue d'une note de cadrage", "docs/Grille_revue_cadrage.pdf",
     "Une page par note relue, avec la règle de constitution des équipes.", "exo")
@@ -302,7 +304,7 @@ ECAMPUS = [
 DAKAR = [
     dict(id="j1", num=1, titre="Cadrage, mesure et prise en main de la base",
          quand="Lundi 25 janvier", duree="", jours="J1", rendu="",
-         ressources=[ref("d_j1"), ref("d_c1"), ref("syn_c1"), ref("f_c1"), ref("items_c1"),
+         ressources=[ref("d_j1"), ref("d_c1"), ref("syn_c1"), ref("f_c1"), ref("items_c1"), ref("items_c1_corr"),
                      ref("d_tp1"), ref("d_tp2"), sans("Base de données PASEC2024", LICENCE)],
          activites=[ref("f_a12"), ref("ex_a12"), ref("f_a11"), ref("f_ac"), ref("grille_cadrage")]),
     dict(id="j2", num=2, titre="Indicateurs pondérés (OS1)",

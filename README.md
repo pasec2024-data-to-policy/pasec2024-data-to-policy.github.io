@@ -32,4 +32,4 @@ python outils/regenerer_documents.py      # documents Word et PDF de docs/ (Word
 python outils/construire_archives.py      # archives ZIP de scripts/
 ```
 
-Aucune micro-donnée PASEC, aucun dictionnaire et aucun corrigé ne doivent être déposés dans ce dépôt.
+Aucune micro-donnée PASEC, aucun dictionnaire et aucun corrigé de TP ou d'exercice ne doivent être déposés dans ce dépôt. Seule exception : le corrigé des neuf items du cours 1, dont les items sont déjà rendus publics par le PASEC.
