@@ -1172,7 +1172,7 @@ display:block!important;
 <td>Enseignant</td>
 <td>qep_</td>
 <td>qep_11 ancienneté, qep_14 statut</td>
-<td>classe (une par école)</td>
+<td>classe (une par école ; deux dans les écoles bilingues)</td>
 </tr>
 <tr class="odd">
 <td>Directeur</td>
@@ -1403,7 +1403,7 @@ display:block!important;
 <aside class="notes">
 <p>qe6a_34 (« Si oui, peux-tu le ramener le soir à la maison ? ») n’est posée qu’aux élèves qui ont un manuel (qe6a_33 = Oui).</p>
 <p>Lecture : les élèves sans manuel (Non) ont tous le code 9 à qe6a_34 : ils n’étaient pas concernés. Ceux dont la réponse à qe6a_33 manque (6 ou 9) ont aussi le code 9 : pour eux, on ne peut rien déduire. Chez les élèves qui ont un manuel, un 6 ou un 9 est une vraie réponse invalide ou non-réponse : 1 325 élèves dans ce cas.</p>
-<p>Au total, 27,5 % des élèves ne sont pas concernés par qe6a_34 (ou l’on ne sait pas s’ils l’étaient). Une analyse qui traiterait leur code 9 comme une non-réponse perdrait presque la moitié de l’échantillon, et pas au hasard.</p>
+<p>Au total, 27,5 % des élèves ne sont pas concernés par qe6a_34 (ou l’on ne sait pas s’ils l’étaient). Une analyse qui traiterait leur code 9 comme une non-réponse perdrait 27 % de l’échantillon, et pas au hasard.</p>
 <p>Le parcours avancé (A2) automatise ce contrôle pour toutes les questions filtrées avec pasec_controle_filtre().</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
@@ -1519,11 +1519,12 @@ display:block!important;
 <section class="slide level2">
 <h2>Étape 3 quater · Vérifier le recodage</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href aria-hidden="true" tabindex="-1"></a>qe6a <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">select</span>(eleves_r,</span>
-<span id="cb30-2"><a href aria-hidden="true" tabindex="-1"></a>                      dplyr<span class="sc">::</span><span class="fu">starts_with</span>(<span class="st">&quot;qe6a_&quot;</span>))</span>
-<span id="cb30-3"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">sapply</span>(qe6a, \(x) <span class="fu">sum</span>(x <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">6</span>, <span class="dv">9</span>, <span class="dv">96</span>, <span class="dv">99</span>))))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href aria-hidden="true" tabindex="-1"></a><span class="co"># sans l&#39;âge (qe6a_02) : 9 ans est un âge réel</span></span>
+<span id="cb30-2"><a href aria-hidden="true" tabindex="-1"></a>qe6a <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">select</span>(eleves_r,</span>
+<span id="cb30-3"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">starts_with</span>(<span class="st">&quot;qe6a_&quot;</span>), <span class="sc">-</span>qe6a_02)</span>
+<span id="cb30-4"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">sapply</span>(qe6a, \(x) <span class="fu">sum</span>(x <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">6</span>, <span class="dv">9</span>, <span class="dv">96</span>, <span class="dv">99</span>))))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 878</code></pre>
+<pre><code>[1] 0</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href aria-hidden="true" tabindex="-1"></a>taux_na <span class="ot">&lt;-</span> <span class="fu">sapply</span>(qe6a, \(x) <span class="fu">mean</span>(<span class="fu">is.na</span>(x)))</span>
 <span id="cb32-2"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(utils<span class="sc">::</span><span class="fu">head</span>(<span class="fu">sort</span>(taux_na, <span class="at">decreasing =</span> <span class="cn">TRUE</span>),</span>
@@ -1536,8 +1537,8 @@ qe6a_07_2
 </div>
 </div>
 <aside class="notes">
-<p>Premier contrôle : il ne reste aucun code réservé dans les variables de l’élève (après recodage, l’âge va de 8 à 29 ans et ne contient plus ni 96 ni 99).</p>
-<p>Second contrôle : la part de NA par variable. En tête viennent les questions filtrées (qe6a_07_*, qe6a_38, qe6a_40, qe6a_18) : le code 9 de leurs élèves non concernés est devenu NA. Ce n’est pas un problème de qualité des données, mais il faut savoir quelle population répond à chaque question.</p>
+<p>Premier contrôle : il ne reste aucun code réservé dans les variables de l’élève. L’âge est mis à part, car 6 et 9 n’y sont pas des codes : 878 élèves ont 9 ans (après recodage, l’âge va de 8 à 29 ans et ne contient plus ni 96 ni 99).</p>
+<p>Second contrôle : la part de NA par variable. En tête viennent qe6a_19 et qe6a_21, entièrement vides (en-têtes de question), puis des questions très peu renseignées ou filtrées (qe6a_07_*, qe6a_38, qe6a_40, qe6a_18) : le code 9 de leurs élèves non concernés est devenu NA. Ce n’est pas un problème de qualité des données, mais il faut savoir quelle population répond à chaque question.</p>
 <p>Ces taux sont non pondérés : ils décrivent l’échantillon. Le taux de non-réponse pondéré se calcule au TP 8 (pasec_taux_nr()).</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
@@ -1715,7 +1716,7 @@ display:block!important;
 </div>
 <aside class="notes">
 <p>Les réponses du directeur (qde_) et de l’enseignant (qep_) sont recopiées sur la ligne de chaque élève de l’école. Elles doivent donc être identiques pour tous les élèves d’une même école.</p>
-<p>Lecture : la colonne lignes donne le nombre d’écoles où la variable prend plusieurs valeurs. 0 partout = correct.</p>
+<p>Lecture : la colonne lignes donne le nombre d’écoles où la variable prend plusieurs valeurs. Attendu : 0, sauf pour les écoles bilingues du Cameroun (37 écoles à deux sections, donc deux classes et deux questionnaires). En ajoutant la langue à la clé, cle = c(“ID_PAYS”, “ID_ECOLE”, “LANGUE”), le contrôle donne 0 : ces écarts ne sont pas des erreurs.</p>
 <p>Pour décrire les ÉCOLES (et non les élèves), on garde une ligne par école : pasec_lire(“ecoles”), ou dplyr::distinct(eleves, ID_PAYS, ID_ECOLE, .keep_all = TRUE).</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
@@ -1828,7 +1829,7 @@ display:block!important;
 <td><code>by = c(&quot;ID_PAYS&quot;, &quot;ID_ECOLE&quot;)</code></td>
 </tr>
 <tr class="odd">
-<td>Le nombre d’élèves triple après une jointure</td>
+<td>Le nombre d’élèves augmente après une jointure</td>
 <td>Même cause, sans <code>relationship</code></td>
 <td>Même solution ; <code>stopifnot()</code></td>
 </tr>
@@ -1907,8 +1908,8 @@ display:block!important;
 <div class="cell-output-display">
 <table class="caption-top">
 <colgroup>
-<col style="width: 52%">
-<col style="width: 47%">
+<col style="width: 57%">
+<col style="width: 42%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -1930,12 +1931,12 @@ display:block!important;
 <td style="text-align: right;">2 922</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Codes 6, 9, 96, 99 restant dans les variables qe6a_</td>
-<td style="text-align: right;">878</td>
+<td style="text-align: left;">Codes réservés restant dans les variables qe6a_ (hors âge)</td>
+<td style="text-align: right;">0</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Écoles où une réponse du directeur ou de l’enseignant varie</td>
-<td style="text-align: right;">88</td>
+<td style="text-align: left;">Écoles (par langue) où une réponse du directeur ou de l’enseignant varie</td>
+<td style="text-align: right;">0</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Élèves après la jointure par ID_PAYS + ID_ECOLE</td>
@@ -1950,7 +1951,7 @@ display:block!important;
 </div>
 </div>
 <aside class="notes">
-<p>Valeurs calculées par le code de la démonstration sur le fichier PASEC2024 de fin de primaire (16 pays). Source : PASEC2024, CONFEMEN. Calculs de l’atelier. Avec le fichier de votre seul pays, les nombres changent, mais les contrôles attendus restent les mêmes : zéro code réservé, zéro incohérence entre élèves d’une même école, nombre d’élèves inchangé.</p>
+<p>Valeurs calculées par le code de la démonstration sur le fichier PASEC2024 de fin de primaire (16 pays). Source : PASEC2024, CONFEMEN. Calculs de l’atelier. Avec le fichier de votre seul pays, les nombres changent, mais les contrôles attendus restent les mêmes : zéro code réservé, zéro incohérence entre élèves d’une même école et d’une même langue d’enseignement, nombre d’élèves inchangé.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;

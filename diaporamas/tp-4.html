@@ -1230,7 +1230,7 @@ display:block!important;
 </div>
 </div>
 <aside class="notes">
-<p>À montrer : la ligne faim_souvent. La constante (Intercept) est le score moyen des élèves qui n’ont pas souvent faim ; le coefficient est l’écart entre les deux groupes. Lecture : -21,7 points, intervalle de confiance à 95 % de -30,3 à -13,1 : il exclut zéro, l’écart est significatif. Phrase type : « Les élèves qui déclarent avoir souvent faim en classe obtiennent en moyenne 22 points de moins en lecture que les autres. » C’est un écart brut : il ne dit rien de ses raisons. Source : PASEC2024, CONFEMEN. Calculs de l’atelier.</p>
+<p>À montrer : la ligne faim_souvent. La constante (Intercept) est le score moyen des élèves qui n’ont pas souvent faim ; le coefficient est l’écart entre les deux groupes. Lecture : −21,7 points, intervalle de confiance à 95 % de −30,3 à −13,1 : il exclut zéro, l’écart est significatif. Phrase type : « Les élèves qui déclarent avoir souvent faim en classe obtiennent en moyenne 22 points de moins en lecture que les autres. » C’est un écart brut : il ne dit rien de ses raisons. Source : PASEC2024, CONFEMEN. Calculs de l’atelier.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1261,7 +1261,7 @@ display:block!important;
 </div>
 </div>
 <aside class="notes">
-<p>L’écart passe de -21,7 à -15,8 points une fois le niveau de vie, le milieu et le sexe pris en compte : les élèves qui ont souvent faim sont aussi plus souvent pauvres et ruraux. L’écart reste significatif (IC de -24,0 à -7,7), mais c’est une association. Phrase type : « À niveau de vie, milieu et sexe comparables, les élèves qui déclarent avoir souvent faim obtiennent en moyenne 16 points de moins en lecture. » Avec votre question : remplacez faim_souvent par votre facteur et choisissez 4 à 6 contrôles.</p>
+<p>L’écart passe de −21,7 à −15,8 points une fois le niveau de vie, le milieu et le sexe pris en compte : les élèves qui ont souvent faim sont aussi plus souvent pauvres et ruraux. L’écart reste significatif (IC de −24,0 à −7,7), mais c’est une association. Limite à dire : les 16 pays sont réunis sans contrôle du pays ; une partie de l’écart peut refléter des différences entre pays. Avec le pays et l’école en contrôle (étape 6), il est plus petit. Phrase type : « Dans les 16 pays réunis, à niveau de vie, milieu et sexe comparables, les élèves qui déclarent avoir souvent faim obtiennent en moyenne 16 points de moins en lecture. » Avec votre question : remplacez faim_souvent par votre facteur et choisissez 4 à 6 contrôles.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1320,7 +1320,7 @@ display:block!important;
 </div>
 </div>
 <aside class="notes">
-<p>Deux modèles emboîtés se comparent sur les mêmes élèves. survey::svyglm() écarte en silence toute ligne où une variable du modèle manque : sans précaution, le modèle 2 (plus de variables, donc plus de manquants) porterait sur moins d’élèves que le modèle 1, et un coefficient qui change pourrait tenir au changement d’échantillon, pas aux variables ajoutées. pasec_cas_complets() garde les élèves renseignés sur toutes les variables du modèle 2. Toujours dire combien d’élèves sont écartés et vérifier qu’ils ne diffèrent pas trop des autres (TP 8). pasec_ecart_brut_controle() fait déjà ce travail : son écart brut est calculé sur les élèves renseignés sur les contrôles (colonne n_eleves). Il peut donc différer un peu de l’écart brut de l’étape 1. Les cas complets restent un choix : si beaucoup d’élèves sont écartés, l’annexe technique le signale ; l’imputation multiple est l’alternative (hors atelier).</p>
+<p>Deux modèles emboîtés se comparent sur les mêmes élèves. survey::svyglm() écarte en silence toute ligne où une variable du modèle manque : sans précaution, le modèle 2 (plus de variables, donc plus de manquants) porterait sur moins d’élèves que le modèle 1, et un coefficient qui change pourrait tenir au changement d’échantillon, pas aux variables ajoutées. pasec_cas_complets() garde les élèves renseignés sur toutes les variables du modèle 2. Toujours dire combien d’élèves sont écartés et vérifier qu’ils ne diffèrent pas trop des autres (TP 8). Ici, 46 085 élèves sur 86 352 sont gardés, soit 53 % : ne généralisez pas les résultats sans comparer les élèves gardés et écartés. pasec_ecart_brut_controle() fait déjà ce travail : son écart brut est calculé sur les élèves renseignés sur les contrôles (colonne n_eleves). Il peut donc différer un peu de l’écart brut de l’étape 1. Les cas complets restent un choix : si beaucoup d’élèves sont écartés, l’annexe technique le signale ; l’imputation multiple est l’alternative (hors atelier).</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1388,7 +1388,7 @@ display:block!important;
 </div>
 </div>
 <aside class="notes">
-<p>On ajoute la classe et l’école : livre de lecture, milieu, statut de l’école, ancienneté de l’enseignant, taille de la classe, cantine. milieuRural : -19,7 points par rapport à l’urbain (erreur-type 7,0), à autres variables égales, dont la taille de la classe et le statut de l’école. Des variables corrélées se partagent l’information : leurs erreurs-types augmentent. cantine : 4,4 points (erreur-type 5,9), non significatif. Ne pas conclure que la cantine « ne sert à rien » : une association non détectée n’est pas une absence d’effet.</p>
+<p>On ajoute la classe et l’école : livre de lecture, milieu, statut de l’école, ancienneté de l’enseignant, taille de la classe, cantine. milieuRural : −19,7 points par rapport à l’urbain (erreur-type 7,0), à autres variables égales, dont la taille de la classe et le statut de l’école. Des variables corrélées se partagent l’information : leurs erreurs-types augmentent. cantine : 4,4 points (erreur-type 5,9), non significatif. Ne pas conclure que la cantine « ne sert à rien » : une association non détectée n’est pas une absence d’effet.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1581,7 +1581,7 @@ display:block!important;
 <li>Une seule classe est évaluée par école : <strong>effet école et effet classe sont confondus</strong>.</li>
 </ul>
 <aside class="notes">
-<p>Le rapport PASEC2024 publie la part brute (tableau 4.1) et la part après trois blocs de contrôles (tableau 4.2) : bloc 1, SES ; bloc 2, + milieu et statut de l’école ; bloc 3, + langue parlée à la maison. Le PASEC estime un modèle multiniveau vide (encadré 4.1 du rapport). pasec_decomposition_variance() utilise l’estimateur des moments (analyse de la variance pondérée), plus rapide pour 16 pays, avec erreurs-types JK2 et 5 valeurs plausibles. Le rapport ne dit pas comment il traite les poids et les valeurs plausibles : comparez des ordres de grandeur, pas des décimales. Ce n’est pas un « effet école » causal : les écoles ne recrutent pas les mêmes élèves.</p>
+<p>Le rapport PASEC2024 publie la part brute (tableau 4.1) et la part après contrôles (tableau 4.2) : après chaque bloc retiré seul (SES ; milieu et statut de l’école ; langue parlée à la maison), puis après les trois ensemble. C’est cette dernière colonne que l’on compare à notre calcul. Le PASEC estime un modèle multiniveau vide (encadré 4.1 du rapport). pasec_decomposition_variance() utilise l’estimateur des moments (analyse de la variance pondérée), plus rapide pour 16 pays, avec erreurs-types JK2 et 5 valeurs plausibles. Le rapport ne dit pas comment il traite les poids et les valeurs plausibles : comparez des ordres de grandeur, pas des décimales. Ce n’est pas un « effet école » causal : les écoles ne recrutent pas les mêmes élèves.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1616,6 +1616,7 @@ display:block!important;
 # ℹ 10 more rows</code></pre>
 </div>
 </div>
+<p>Codes ID_PAYS : 1 = Bénin, 3 = Burundi, 4 = Cameroun, 6 = Congo, 7 = Côte d’Ivoire, 8 = Djibouti.</p>
 <aside class="notes">
 <p>Partie 3 bis du script. La fonction prend la base, pas le plan : elle calcule elle-même les répliques JK2 et combine les 5 valeurs plausibles. Le résultat est donné pour chacun des 16 pays (code ID_PAYS) ; seules les 6 premières lignes sont affichées. Lecture : selon les pays, de 20 % (Gabon) à 71 % (Madagascar) de la variance des scores en lecture se situe entre les écoles ; Sénégal : 49 %. Comparez aux chiffres publiés (diapositive suivante). Phrase type : « Au Sénégal, environ 49 % des différences de scores en lecture se situent entre les écoles, le reste entre élèves d’une même école. »</p>
 <style type="text/css">
@@ -1654,8 +1655,9 @@ display:block!important;
 # ℹ 10 more rows</code></pre>
 </div>
 </div>
+<p>Codes ID_PAYS : 1 = Bénin, 3 = Burundi, 4 = Cameroun, 6 = Congo, 7 = Côte d’Ivoire, 8 = Djibouti.</p>
 <aside class="notes">
-<p>Essentiel : la variable géographique du bloc 2 est “milieu”. La part entre écoles baisse dans chaque pays (Bénin : 58 % → 35 % ; Burundi : 53 % → 35 % ; Cameroun : 61 % → 33 % ; Congo : 48 % → 29 % ; Côte d’Ivoire : 47 % → 28 % ; Djibouti : 31 % → 19 % ; Gabon : 20 % → 15 % ; Guinée : 50 % → 41 % ; Guinée-Bissau : 43 % → 26 % ; Madagascar : 71 % → 44 % ; Mali : 58 % → 51 % ; Nigéria : 66 % → 54 % ; Sao Tomé-et-Principe : 37 % → 29 % ; Sénégal : 49 % → 31 % ; Tchad : 56 % → 53 % ; Togo : 55 % → 35 %) : une partie des différences entre écoles est associée au recrutement social et géographique des écoles. Ce qui reste n’est pas « l’effet des écoles » : d’autres différences de recrutement, non mesurées, peuvent subsister.</p>
+<p>Essentiel : la variable géographique est “milieu”. La part entre écoles baisse dans chaque pays (Bénin : 58 % → 35 % ; Burundi : 53 % → 35 % ; Cameroun : 61 % → 33 % ; Congo : 48 % → 29 % ; Côte d’Ivoire : 47 % → 28 % ; Djibouti : 31 % → 19 % ; Gabon : 20 % → 15 % ; Guinée : 50 % → 41 % ; Guinée-Bissau : 43 % → 26 % ; Madagascar : 71 % → 44 % ; Mali : 58 % → 51 % ; Nigéria : 66 % → 54 % ; Sao Tomé-et-Principe : 37 % → 29 % ; Sénégal : 49 % → 31 % ; Tchad : 56 % → 53 % ; Togo : 55 % → 35 %) : une partie des différences entre écoles est associée au recrutement social et géographique des écoles. Ce qui reste n’est pas « l’effet des écoles » : d’autres différences de recrutement, non mesurées, peuvent subsister.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1684,7 +1686,7 @@ display:block!important;
 <tr class="odd">
 <td style="text-align: left;">Madagascar</td>
 <td style="text-align: right;">70,9</td>
-<td style="text-align: right;">–</td>
+<td style="text-align: right;">42,6</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Bénin</td>
@@ -1704,14 +1706,14 @@ display:block!important;
 <tr class="odd">
 <td style="text-align: left;">Gabon</td>
 <td style="text-align: right;">20,2</td>
-<td style="text-align: right;">–</td>
+<td style="text-align: right;">13,7</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
 <aside class="notes">
-<p>Source : PASEC2024, rapport international sur le primaire, tableau 4.1 (p. 104) et tableau 4.2 (p. 107), relevés dans R/references_pasec2024.R. « – » : valeur non relevée dans le fichier de références de l’atelier. En lecture, la part entre écoles va de 20,2 % (Gabon) à 70,9 % (Madagascar) ; elle dépasse 45 % dans 12 pays sur 16. Calcul de l’atelier sur les micro-données (étape 9) : de 20 % (Gabon) à 71 % (Madagascar) ; Sénégal : 49 % (rapport : 49,3 %). La méthode n’est pas celle du rapport (estimateur des moments) : comparez des ordres de grandeur, pas des décimales.</p>
+<p>Source : PASEC2024, rapport international sur le primaire, tableau 4.1 (p. 104) et tableau 4.2 (p. 107), relevés dans R/references_pasec2024.R. En lecture, la part entre écoles va de 20,2 % (Gabon) à 70,9 % (Madagascar) ; elle dépasse 45 % dans 12 pays sur 16. Calcul de l’atelier sur les micro-données (étape 9) : de 20 % (Gabon) à 71 % (Madagascar) ; Sénégal : 49 % (rapport : 49,3 %). La méthode n’est pas celle du rapport (estimateur des moments) : comparez des ordres de grandeur, pas des décimales.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1731,12 +1733,13 @@ display:block!important;
 <span id="cb22-2"><a href aria-hidden="true" tabindex="-1"></a>  m0 <span class="ot">&lt;-</span> WeMix<span class="sc">::</span><span class="fu">mix</span>(   <span class="co"># pays contrôlé s&#39;il y en a plusieurs</span></span>
 <span id="cb22-3"><a href aria-hidden="true" tabindex="-1"></a>    stats<span class="sc">::</span><span class="fu">as.formula</span>(<span class="fu">paste</span>(pv, <span class="st">&quot;~ PAYS + (1 | ecole)&quot;</span>)),</span>
 <span id="cb22-4"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> donnees_mix,</span>
-<span id="cb22-5"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">weights =</span> <span class="fu">c</span>(<span class="st">&quot;poids_eleve_cond&quot;</span>, <span class="st">&quot;poids_ecole&quot;</span>))</span>
-<span id="cb22-6"><a href aria-hidden="true" tabindex="-1"></a>  v <span class="ot">&lt;-</span> m0<span class="sc">$</span>varDF       <span class="co"># composantes lues par leur nom</span></span>
-<span id="cb22-7"><a href aria-hidden="true" tabindex="-1"></a>  inter <span class="ot">&lt;-</span> v<span class="sc">$</span>vcov[v<span class="sc">$</span>grp <span class="sc">==</span> <span class="st">&quot;ecole&quot;</span>][<span class="dv">1</span>]</span>
-<span id="cb22-8"><a href aria-hidden="true" tabindex="-1"></a>  inter <span class="sc">/</span> (inter <span class="sc">+</span> v<span class="sc">$</span>vcov[v<span class="sc">$</span>grp <span class="sc">==</span> <span class="st">&quot;Residual&quot;</span>][<span class="dv">1</span>])</span>
-<span id="cb22-9"><a href aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb22-10"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(icc)   <span class="co"># corrélation intra-école, 5 PV</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb22-5"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">weights =</span> <span class="fu">c</span>(<span class="st">&quot;poids_eleve_cond&quot;</span>, <span class="st">&quot;poids_ecole&quot;</span>),</span>
+<span id="cb22-6"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">cWeights =</span> <span class="cn">TRUE</span>)  <span class="co"># poids de l&#39;élève conditionnel</span></span>
+<span id="cb22-7"><a href aria-hidden="true" tabindex="-1"></a>  v <span class="ot">&lt;-</span> m0<span class="sc">$</span>varDF       <span class="co"># composantes lues par leur nom</span></span>
+<span id="cb22-8"><a href aria-hidden="true" tabindex="-1"></a>  inter <span class="ot">&lt;-</span> v<span class="sc">$</span>vcov[v<span class="sc">$</span>grp <span class="sc">==</span> <span class="st">&quot;ecole&quot;</span>][<span class="dv">1</span>]</span>
+<span id="cb22-9"><a href aria-hidden="true" tabindex="-1"></a>  inter <span class="sc">/</span> (inter <span class="sc">+</span> v<span class="sc">$</span>vcov[v<span class="sc">$</span>grp <span class="sc">==</span> <span class="st">&quot;Residual&quot;</span>][<span class="dv">1</span>])</span>
+<span id="cb22-10"><a href aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb22-11"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(icc)   <span class="co"># corrélation intra-école, 5 PV</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <aside class="notes">
 <p>Partie 4 du script, non exécutée dans ce diaporama (package WeMix requis, calcul long). donnees_mix vient de pasec_poids_niveaux(base) : les fichiers PASEC2024 ne donnent que le poids final de l’élève (rwgt0). La fonction en déduit un poids d’école et un poids conditionnel de l’élève à partir de l’effectif inscrit déclaré par l’enseignant (qep_23a + qep_23b). C’est une approximation, à signaler dans l’annexe technique. L’école est identifiée par pays + numéro (paste(ID_PAYS, ID_ECOLE)). Pourquoi « PAYS » dans le modèle vide : avec plusieurs pays, les écarts de niveau ENTRE pays seraient comptés comme de la variance entre écoles et gonfleraient la corrélation intra-école. Avec un seul pays, le corrigé retire ce terme (un facteur à un seul niveau provoque une erreur). Le corrigé estime ensuite le modèle complet sur chaque valeur plausible et combine les 5 résultats avec pasec_rubin().</p>
@@ -1767,7 +1770,7 @@ display:block!important;
 </thead>
 <tbody>
 <tr class="odd">
-<td>« À niveau de vie, milieu et sexe comparables, les élèves qui déclarent avoir souvent faim obtiennent en moyenne 16 points de moins en lecture. »</td>
+<td>« Dans les 16 pays réunis, à niveau de vie, milieu et sexe comparables, les élèves qui déclarent avoir souvent faim obtiennent en moyenne 16 points de moins en lecture. »</td>
 <td>« Nourrir les élèves augmenterait leurs scores de 16 points. »</td>
 </tr>
 <tr class="even">
@@ -1916,11 +1919,11 @@ display:block!important;
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Écart associé à la faim, brut (points)</td>
-<td style="text-align: right;">-21,7 [-30,3 ; -13,1]</td>
+<td style="text-align: right;">−21,7 [−30,3 ; −13,1]</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">À niveau de vie, milieu et sexe égaux (points)</td>
-<td style="text-align: right;">-15,8 [-24,0 ; -7,7]</td>
+<td style="text-align: right;">−15,8 [−24,0 ; −7,7]</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Part de l’écart brut absorbée par les contrôles</td>

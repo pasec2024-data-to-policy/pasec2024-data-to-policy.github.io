@@ -1528,7 +1528,7 @@ display:block!important;
 <aside class="notes">
 <p>Ici, les quintiles de l’indice construit (quintile_ses), comme dans le corrigé.</p>
 <p>Lecture : 52,8 % des élèves du quintile le plus pauvre sont au-dessus du seuil en lecture, contre 68,9 % dans le quintile le plus aisé : un écart de 16,1 points de pourcentage.</p>
-<p>La différence de deux pourcentages ne donne pas son erreur-type. pasec_comparer(plan, “LECT”, par = “quintile_ses”, type = “seuil”) la calcule réplique par réplique : écart Q1 − Q5 de -16,1 points, erreur-type 4,73 (parcours avancé, A3).</p>
+<p>La différence de deux pourcentages ne donne pas son erreur-type. pasec_comparer(plan, “LECT”, par = “quintile_ses”, type = “seuil”) la calcule réplique par réplique : écart Q1 − Q5 de −16,1 points, erreur-type 4,73 (parcours avancé, A3).</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1668,8 +1668,8 @@ display:block!important;
 </div>
 </div>
 <aside class="notes">
-<p>Pente du score de lecture sur l’indice construit (ses), pays par pays : gain de score associé à un écart-type de plus de l’indice.</p>
-<p>Lecture : au Sénégal, un écart-type de plus de l’indice est associé à environ 15 points de plus en lecture. C’est une association, pas un effet causal : donner un bien à une famille ne ferait pas gagner ces points.</p>
+<p>Pente du score de lecture sur l’indice construit (ses), pays par pays : différence de score associée à un écart-type de plus de l’indice.</p>
+<p>Lecture : au Sénégal, un écart-type de plus de l’indice (écart-type des 16 pays réunis) est associé à environ 15 points de plus en lecture. C’est une association, pas un effet causal : donner un bien à une famille ne ferait pas gagner ces points.</p>
 <p>subset(plan, PAYS == p) garde le plan complet (répliques) en restreignant l’analyse à un pays : c’est la bonne façon de travailler sur un sous-groupe. Filtrer les données puis recréer le plan donne aussi les bons résultats pour un pays entier.</p>
 <p>Parcours avancé (A4) : tester l’égalité des pentes entre pays (modèle avec interaction ses × PAYS).</p>
 <style type="text/css">
@@ -1702,7 +1702,7 @@ display:block!important;
 </div>
 <aside class="notes">
 <p>Écart brut : la différence observée (référence : urbain). Écart sous contrôle : à niveau socio-économique (SES) et statut de l’école comparables (un seul pays, donc pas de contrôle du pays ; plan_statut écarte les statuts rares, voir l’étape 5 bis). Part absorbée = (brut − sous contrôle) / brut, en %.</p>
-<p>Lecture (PASEC2024, Sénégal) : l’écart rural − urbain passe de -59,2 à -38,1 points ; 36 % de l’écart brut est associé aux variables de contrôle. L’écart sous contrôle reste significatif (p = 5,7e-06).</p>
+<p>Lecture (PASEC2024, Sénégal) : l’écart rural − urbain passe de −59,2 à −38,1 points ; 36 % de l’écart brut est associé aux variables de contrôle. L’écart sous contrôle reste significatif (p = 5,7e-06).</p>
 <p>Repère publié (rapport PASEC2024, tableau 4.5, ensemble des pays, lecture) : écart urbain − rural de 57,3 points brut et 26,3 sous contrôle. Attention au signe (urbain − rural dans le rapport, rural − urbain ici) et aux contrôles, que le rapport ne spécifie pas entièrement : comparer des ordres de grandeur.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
@@ -1769,7 +1769,7 @@ display:block!important;
 </tr>
 <tr class="even">
 <td>« Écart Q5 − Q1 : 75,0 (e.-t. 9,02). »</td>
-<td>« Les élèves des familles les plus aisées devancent ceux des familles les plus pauvres d’environ 70 points, environ 1,0 niveau de compétence. »</td>
+<td>« Les élèves des familles les plus aisées devancent ceux des familles les plus pauvres d’environ 75 points, environ 1,0 niveau de compétence. »</td>
 </tr>
 <tr class="odd">
 <td>« Le niveau de vie explique 36 % de l’écart rural − urbain. »</td>
@@ -1941,7 +1941,7 @@ display:block!important;
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Rural − urbain : brut / sous contrôle (part absorbée)</td>
-<td style="text-align: right;">-59,2 / -38,1 (36 %)</td>
+<td style="text-align: right;">−59,2 / −38,1 (36 %)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Privé − public : brut / sous contrôle (part absorbée)</td>

@@ -1224,37 +1224,25 @@ display:block!important;
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href aria-hidden="true" tabindex="-1"></a>moy <span class="ot">&lt;-</span> <span class="fu">pasec_moyenne</span>(plan, <span class="st">&quot;LECT&quot;</span>, <span class="at">par =</span> <span class="st">&quot;PAYS&quot;</span>)</span>
 <span id="cb1-2"><a href aria-hidden="true" tabindex="-1"></a>moy <span class="sc">|&gt;</span></span>
 <span id="cb1-3"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">arrange</span>(dplyr<span class="sc">::</span><span class="fu">desc</span>(estimation)) <span class="sc">|&gt;</span></span>
-<span id="cb1-4"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="at">n =</span> <span class="dv">8</span>, <span class="at">width =</span> <span class="dv">70</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-4"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="at">n =</span> <span class="dv">6</span>, <span class="at">width =</span> <span class="dv">70</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 16 × 5
-  terme                estimation erreur_type
-  &lt;chr&gt;                     &lt;dbl&gt;       &lt;dbl&gt;
-1 Gabon                     595.8       2.932
-2 Sénégal                   543.8       3.387
-3 Sao Tomé-et-Principe      533.8       1.082
-4 Guinée                    516.1       5.772
-5 Côte d&#39;Ivoire             515.5       8.629
-6 Bénin                     515.1       3.823
-7 Cameroun                  505.2       4.693
-8 Congo                     501.9       4.749
-  ic_bas ic_haut
-   &lt;dbl&gt;   &lt;dbl&gt;
-1  590.1   601.6
-2  537.1   550.4
-3  531.7   535.9
-4  504.7   527.4
-5  498.6   532.4
-6  507.6   522.6
-7  496.0   514.4
-8  492.6   511.2
-# ℹ 8 more rows</code></pre>
+  terme                estimation erreur_type ic_bas ic_haut
+  &lt;chr&gt;                     &lt;dbl&gt;       &lt;dbl&gt;  &lt;dbl&gt;   &lt;dbl&gt;
+1 Gabon                     595.8       2.932  590.1   601.6
+2 Sénégal                   543.8       3.387  537.1   550.4
+3 Sao Tomé-et-Principe      533.8       1.082  531.7   535.9
+4 Guinée                    516.1       5.772  504.7   527.4
+5 Côte d&#39;Ivoire             515.5       8.629  498.6   532.4
+6 Bénin                     515.1       3.823  507.6   522.6
+# ℹ 10 more rows</code></pre>
 </div>
 </div>
 <aside class="notes">
 <p>Montrer : une ligne par pays, l’estimation, l’erreur-type et l’intervalle de confiance à 95 %. Chaque chiffre combine les 5 valeurs plausibles et les 100 répliques JK2. Lecture : le score moyen le plus élevé est celui du Gabon (595,8), le plus bas celui du Tchad (438,6). Ne concluez pas en regardant si les intervalles se chevauchent : on teste la différence à l’étape 2. Source : PASEC2024, CONFEMEN. Calculs de l’atelier.</p>
-<p>Extrait : les 8 premiers des 16 pays, triés par score. Le diaporama affiche les noms de publication ; dans le fichier, PAYS contient les libellés « BENIN », « CÔTE D’IVOIRE »… : utilisez ces libellés dans les filtres de vos scripts.</p>
+<p>Extrait : les 6 premiers des 16 pays, triés par score. Le diaporama affiche les noms de publication ; dans le fichier, PAYS contient les libellés « BENIN », « CÔTE D’IVOIRE »… : utilisez ces libellés dans les filtres de vos scripts.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1321,7 +1309,7 @@ display:block!important;
 </div>
 </div>
 <aside class="notes">
-<p>Les échantillons des deux pays sont tirés indépendamment : la variance de la différence est la somme des variances. Comme le corrigé, on prend les deux premiers pays dans l’ordre alphabétique. Lecture : le Bénin obtient 60,1 points de plus que le Burundi ; l’erreur-type de cet écart est de 4,5 points ; |z| = 13,44 &gt; 1,96 : la différence est significative au seuil de 5 %. Faire remarquer que l’erreur-type de la différence (4,5) est plus grande que chacune des deux erreurs-types : une différence est toujours moins précise que chacun de ses termes.</p>
+<p>Les échantillons des deux pays sont tirés indépendamment : la variance de la différence est la somme des variances. Comme le corrigé, on prend les deux premiers pays dans l’ordre alphabétique. Lecture : le Bénin obtient 60,1 points de plus que le Burundi ; l’erreur-type de cet écart est de 4,5 points ; |z| = 13,44 &gt; 1,96 : la différence est significative au seuil de 5 %. Faire remarquer que l’erreur-type de la différence (4,5) est plus grande que chacune des deux erreurs-types : entre deux échantillons indépendants, une différence est toujours moins précise que chacun de ses termes.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1727,37 +1715,37 @@ display:block!important;
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Sao Tomé-et-Principe - Sénégal</td>
-<td style="text-align: right;">-10,0</td>
+<td style="text-align: right;">−10,0</td>
 <td style="text-align: right;">3,6</td>
-<td style="text-align: center;">[-17,0 ; -3,0]</td>
+<td style="text-align: center;">[−17,0 ; −3,0]</td>
 <td style="text-align: center;">Oui</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Guinée - Sénégal</td>
-<td style="text-align: right;">-27,7</td>
+<td style="text-align: right;">−27,7</td>
 <td style="text-align: right;">6,7</td>
-<td style="text-align: center;">[-40,8 ; -14,6]</td>
+<td style="text-align: center;">[−40,8 ; −14,6]</td>
 <td style="text-align: center;">Oui</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Côte d’Ivoire - Sénégal</td>
-<td style="text-align: right;">-28,3</td>
+<td style="text-align: right;">−28,3</td>
 <td style="text-align: right;">9,3</td>
-<td style="text-align: center;">[-46,4 ; -10,1]</td>
+<td style="text-align: center;">[−46,4 ; −10,1]</td>
 <td style="text-align: center;">Oui</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Bénin - Sénégal</td>
-<td style="text-align: right;">-28,7</td>
+<td style="text-align: right;">−28,7</td>
 <td style="text-align: right;">5,1</td>
-<td style="text-align: center;">[-38,7 ; -18,7]</td>
+<td style="text-align: center;">[−38,7 ; −18,7]</td>
 <td style="text-align: center;">Oui</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Cameroun - Sénégal</td>
-<td style="text-align: right;">-38,5</td>
+<td style="text-align: right;">−38,5</td>
 <td style="text-align: right;">5,8</td>
-<td style="text-align: center;">[-49,9 ; -27,2]</td>
+<td style="text-align: center;">[−49,9 ; −27,2]</td>
 <td style="text-align: center;">Oui</td>
 </tr>
 </tbody>
@@ -2051,7 +2039,7 @@ display:block!important;
 </div>
 </div>
 <aside class="notes">
-<p>Valeurs calculées par le code sur les micro-données PASEC2024 (16 pays ; écart filles - garçons : Sénégal ; groupes pays × milieu : Guinée, Sao Tomé-et-Principe, Sénégal). Le cahier de TP (fiches/resultats_cahier_tp.R) donne les mêmes valeurs. Si vos chiffres diffèrent : vérifiez que vous utilisez data/base_analytique_ses.rds, le plan pasec_design(base), et que vous n’avez pas filtré la base avant les calculs.</p>
+<p>Valeurs calculées par le code sur les micro-données PASEC2024 (16 pays ; écart filles - garçons : Sénégal ; groupes pays × milieu : Guinée, Sao Tomé-et-Principe, Sénégal). Le cahier de TP (fiches/resultats_cahier_tp.R) donne les mêmes valeurs, sauf pour les groupes pays × milieu : trois pays ici, 16 dans le cahier. Si vos chiffres diffèrent : vérifiez que vous utilisez data/base_analytique_ses.rds, le plan pasec_design(base), et que vous n’avez pas filtré la base avant les calculs.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;

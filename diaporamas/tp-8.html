@@ -1339,7 +1339,7 @@ display:block!important;
 </div>
 </div>
 <aside class="notes">
-<p>Plage : les codes réservés et les cases vides sont exclus avant le contrôle ; pour qep_23a, on précise les codes 996 et 999. La plage de 8 à 18 ans pour l’âge en fin de primaire est un choix de l’analyste : il se documente dans l’annexe technique. Cohérence dans l’école : pour qde_19 (localisation de l’école) et qep_14 (statut de l’enseignant), la fonction compte les écoles où la valeur n’est pas la même pour tous les élèves. Le corrigé contrôle aussi qde_10, qde_101 et deux autres filtres (qe6a_35 → qe6a_36, qe6a_06 → qe6a_07_1).</p>
+<p>Lecture : 749 élèves déclarent un âge hors de 8 à 18 ans et 272 lignes portent un effectif de classe hors plage : à examiner, puis à passer en NA si la valeur est impossible. 17 et 24 écoles ont deux valeurs de qde_19 ou de qep_14 : ce sont des écoles bilingues du Cameroun, à deux sections (deux classes, deux questionnaires). Avec ID_PAYS + ID_ECOLE + LANGUE, aucune variable n’est incohérente. Plage : les codes réservés et les cases vides sont exclus avant le contrôle ; pour qep_23a, on précise les codes 996 et 999. La plage de 8 à 18 ans pour l’âge en fin de primaire est un choix de l’analyste : il se documente dans l’annexe technique. Cohérence dans l’école : pour qde_19 (localisation de l’école) et qep_14 (statut de l’enseignant), la fonction compte les écoles où la valeur n’est pas la même pour tous les élèves. Le corrigé contrôle aussi qde_10, qde_101 et deux autres filtres (qe6a_35 → qe6a_36, qe6a_06 → qe6a_07_1).</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1385,7 +1385,7 @@ display:block!important;
 </tr>
 <tr class="even">
 <td>Localisation qui varie dans une école</td>
-<td>Signaler ; valeur majoritaire de l’école ou NA</td>
+<td>Vérifier d’abord avec <code>LANGUE</code> (deux sections au Cameroun) ; sinon signaler, puis NA</td>
 <td>Règle appliquée</td>
 </tr>
 <tr class="odd">
@@ -1582,7 +1582,7 @@ display:block!important;
 </div>
 </div>
 <aside class="notes">
-<p>pasec_ecart() estime l’écart de score entre non-répondants et répondants (régression pondérée sur l’indicatrice), avec les 5 valeurs plausibles et les répliques JK2. Lecture : les non-répondants ont en moyenne 63,7 points de moins, avec une erreur-type de 8,3 points ; p = 0,00 : l’écart est significatif au seuil de 5 %. Avec les vraies données, si les non-répondants sont plus faibles (ou plus forts), supprimer les NA biaise les résultats : il faut le mesurer et le décrire dans l’annexe technique.</p>
+<p>pasec_ecart() estime l’écart de score entre non-répondants et répondants (régression pondérée sur l’indicatrice), avec les 5 valeurs plausibles et les répliques JK2. Lecture : les non-répondants ont en moyenne 63,7 points de moins, avec une erreur-type de 8,3 points ; p &lt; 0,001 : l’écart est significatif au seuil de 5 %. Avec les vraies données, si les non-répondants sont plus faibles (ou plus forts), supprimer les NA biaise les résultats : il faut le mesurer et le décrire dans l’annexe technique.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1617,7 +1617,7 @@ sans_qp 0.069253 0.0021</code></pre>
 </div>
 </div>
 <aside class="notes">
-<p>Quand le questionnaire parents n’est pas retourné, toutes les variables qp sont vides : c’est une non-réponse totale, souvent liée au milieu social. Avant d’utiliser qp09 (éducation des parents) ou qp19 (niveau de vie perçu), on compare les élèves avec et sans questionnaire. Lecture : 6,9 % des élèves (part pondérée) n’ont pas de questionnaire parents ; leur score ne diffère pas significativement de celui des autres (écart de -6,8 points, p = 0,07). Avec les vraies données, un écart significatif signifie que les analyses sur les variables qp portent sur une population particulière : l’écrire dans l’annexe technique.</p>
+<p>Attention : l’écart est calculé tous pays réunis ; il reflète aussi des différences entre pays. Quand le questionnaire parents n’est pas retourné, toutes les variables qp sont vides : c’est une non-réponse totale, souvent liée au milieu social. Avant d’utiliser qp09 (éducation des parents) ou qp19 (niveau de vie perçu), on compare les élèves avec et sans questionnaire. Lecture : 6,9 % des élèves (part pondérée) n’ont pas de questionnaire parents ; leur score ne diffère pas significativement de celui des autres (écart de −6,8 points, p = 0,069). Avec les vraies données, un écart significatif signifie que les analyses sur les variables qp portent sur une population particulière : l’écrire dans l’annexe technique.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1635,27 +1635,21 @@ display:block!important;
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_controle_poids</span>(eleves) <span class="sc">|&gt;</span></span>
 <span id="cb16-2"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(PAYS, eleves, population,</span>
-<span id="cb16-3"><a href aria-hidden="true" tabindex="-1"></a>                rapport_max_min, n_efficace)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb16-3"><a href aria-hidden="true" tabindex="-1"></a>                rapport_max_min, n_efficace) <span class="sc">|&gt;</span></span>
+<span id="cb16-4"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="at">n =</span> <span class="dv">8</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 16 × 5
-   PAYS          eleves population rapport_max_min n_efficace
-   &lt;chr&gt;          &lt;int&gt;      &lt;dbl&gt;           &lt;dbl&gt;      &lt;dbl&gt;
- 1 BENIN           5301     249003            11         4592
- 2 BURUNDI         5798     250589            34.6       3653
- 3 CAMEROUN        6807     585447           180.6       3258
- 4 CONGO           4494     127309            98.5       2768
- 5 CÔTE D&#39;IVOIRE   4607     768555            51.7       2486
- 6 DJIBOUTI        2756      10785            13         1771
- 7 GABON           4501      46231            30.3       3448
- 8 GUINEE          5673     328132           146.2       2810
- 9 GUINÉE BISSAU   4469      27839            34         3138
-10 MADAGASCAR      5902     414024            14.4       5018
-11 MALI            5614     200742           184.4       4254
-12 NIGÉRIA         7941    3726992           232.4       3780
-13 SAO TOME        4265       5477             5.2       4010
-14 SENEGAL         4805     341756            67.4       2840
-15 TCHAD           8623     259485           226.8       5252
-16 TOGO            4796     224220             6.9       4293</code></pre>
+  PAYS          eleves population rapport_max_min n_efficace
+  &lt;chr&gt;          &lt;int&gt;      &lt;dbl&gt;           &lt;dbl&gt;      &lt;dbl&gt;
+1 BENIN           5301     249003            11         4592
+2 BURUNDI         5798     250589            34.6       3653
+3 CAMEROUN        6807     585447           180.6       3258
+4 CONGO           4494     127309            98.5       2768
+5 CÔTE D&#39;IVOIRE   4607     768555            51.7       2486
+6 DJIBOUTI        2756      10785            13         1771
+7 GABON           4501      46231            30.3       3448
+8 GUINEE          5673     328132           146.2       2810
+# ℹ 8 more rows</code></pre>
 </div>
 </div>
 <aside class="notes">
@@ -1675,31 +1669,24 @@ display:block!important;
 <section class="slide level2">
 <h2>Étape 3. La structure des répliques JK2</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_controle_repliques</span>(eleves)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">pasec_controle_repliques</span>(eleves) <span class="sc">|&gt;</span></span>
+<span id="cb18-2"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="at">n =</span> <span class="dv">7</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 16 × 4
-   PAYS          ecoles repliques_actives valeurs_hors_jk2
-   &lt;chr&gt;          &lt;int&gt;             &lt;int&gt;            &lt;int&gt;
- 1 BENIN            226               100                0
- 2 BURUNDI          218               100                0
- 3 CAMEROUN         258                94                0
- 4 CONGO            228               100                0
- 5 CÔTE D&#39;IVOIRE    194                98                0
- 6 DJIBOUTI         120                89                0
- 7 GABON            185                97                0
- 8 GUINEE           219               100                0
- 9 GUINÉE BISSAU    188               100                0
-10 MADAGASCAR       261               100                0
-11 MALI             230               100                0
-12 NIGÉRIA          351               100                0
-13 SAO TOME         168               100                0
-14 SENEGAL          194                98                0
-15 TCHAD            378               100                0
-16 TOGO             194                99                0</code></pre>
+  PAYS          ecoles repliques_actives valeurs_hors_jk2
+  &lt;chr&gt;          &lt;int&gt;             &lt;int&gt;            &lt;int&gt;
+1 BENIN            226               100                0
+2 BURUNDI          218               100                0
+3 CAMEROUN         258                94                0
+4 CONGO            228               100                0
+5 CÔTE D&#39;IVOIRE    194                98                0
+6 DJIBOUTI         120                89                0
+7 GABON            185                97                0
+# ℹ 9 more rows</code></pre>
 </div>
 </div>
 <aside class="notes">
-<p>Chaque réplique JK2 modifie une paire d’écoles (pseudo-strate) : une école est retirée (poids 0), l’autre voit son poids doublé (2 fois le poids final) ; les autres élèves gardent le poids final. On attend donc environ une réplique active par paire d’écoles (ici, selon le pays, de 120 à 378 écoles et de 89 à 100 répliques actives ; les répliques inactives valent le poids final et contribuent 0 à la variance) et aucune valeur hors de 0, 1 ou 2 fois le poids final (ici : 0). Un problème ici signale une erreur de fichier ou de jointure, à corriger avant tout calcul d’erreur-type.</p>
+<p>Chaque réplique JK2 modifie une pseudo-strate, le plus souvent une paire d’écoles (parfois 3 ou 4) : une école est retirée (poids 0), l’autre voit son poids doublé (2 fois le poids final) ; les autres élèves gardent le poids final. On attend donc environ une réplique active par pseudo-strate de 2 à 4 écoles (ici, selon le pays, de 120 à 378 écoles et de 89 à 100 répliques actives ; les répliques inactives valent le poids final et contribuent 0 à la variance) et aucune valeur hors de 0, 1 ou 2 fois le poids final (ici : 0). Un problème ici signale une erreur de fichier ou de jointure, à corriger avant tout calcul d’erreur-type.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1782,7 +1769,7 @@ display:block!important;
 <li>Ne tirer <strong>aucune conclusion causale</strong>, et aucune évolution entre cycles sans les chiffres publiés.</li>
 </ul>
 <aside class="notes">
-<p>Phrase type (section 7, 3 à 5 lignes) : « Les résultats portent sur les élèves de fin de primaire scolarisés et évalués en 2025 ; les enfants hors de l’école et les élèves exclus de l’échantillon n’y sont pas représentés. La non-réponse aux questions utilisées reste inférieure à X % ; les élèves qui n’ont pas répondu à la question sur la faim n’ont pas un score significativement différent des autres. Les relations décrites sont des associations, non des effets. » Remplacer X par vos chiffres. Le taux d’achèvement et la participation des élèves sont à prendre dans le rapport international PASEC2024 (tableaux 1.2 et 1.9), les taux d’exclusion dans le rapport technique, sans les recalculer.</p>
+<p>Phrase type (section 7, 3 à 5 lignes) : « Les résultats portent sur les élèves de fin de primaire scolarisés et évalués en 2025 ; les enfants hors de l’école et les élèves exclus de l’échantillon n’y sont pas représentés. La non-réponse aux questions utilisées reste inférieure à X % ; les élèves qui n’ont pas répondu à la question sur la faim ont en moyenne environ 64 points de moins en lecture que les autres (16 pays réunis) : les résultats sur la faim portent donc sur des élèves dont le score diffère de celui de l’ensemble. Les relations décrites sont des associations, non des effets. » Remplacer X par vos chiffres. Le taux d’achèvement et la participation des élèves sont à prendre dans le rapport international PASEC2024 (tableaux 1.2 et 1.9), les taux d’exclusion dans le rapport technique, sans les recalculer.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1987,7 +1974,7 @@ display:block!important;
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Écart de score, non-répondants moins répondants à qe6a_16 (p-valeur)</td>
-<td style="text-align: right;">-63,7 points (0,00)</td>
+<td style="text-align: right;">−63,7 points (p &lt; 0,001)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Élèves sans questionnaire parents (part pondérée)</td>

@@ -66,8 +66,9 @@ res("manuel", "Manuel R", MANUEL,
     "18 chapitres et des annexes : importer, pondérer, comparer, tableaux, graphiques, autres niveaux.", "r")
 res("manuel_zip", "Manuel R hors ligne", "scripts/Manuel_R_PASEC2024_HTML.zip",
     "Le même manuel, pour une connexion lente : extraire le dossier, puis ouvrir index.html.", "r")
-res("scripts_manuel", "Scripts du manuel R", "scripts/Scripts_manuel_R.zip",
-    "Le code des 18 chapitres, à lire avec le manuel.", "r")
+res("scripts_manuel", "Projet R du manuel", "scripts/Scripts_manuel_R.zip",
+    "Le code des 18 chapitres, prêt à exécuter sur le jeu simulé : extraire le dossier, "
+    "puis ouvrir formation-r.Rproj.", "r")
 res("projet", "Projet R des travaux pratiques", "scripts/TP_R_PASEC2024_participants.zip",
     "Les 11 TP, les exercices A12 et A21 et ceux de l'E-Campus, sans les corrigés. "
     "Extraire le dossier, puis ouvrir tp-r.Rproj. Avant l'atelier, le projet crée lui-même "
@@ -205,7 +206,7 @@ for cle, code, titre in [
         ("f_a22", "A22", "Indicateurs par sous-groupes"),
         ("f_a23", "A23", "Facteurs associés : régression"),
         ("f_c3", "C3", "Qualité des données (cours 3)"),
-        ("f_c3b", "C3b", "Lecture critique d'une note d'analyse"),
+        ("f_c3b", "C3b", "Lecture critique d'un rapport national"),
         ("f_a24", "A24", "Visualisation et revue croisée"),
         ("f_a32", "A32", "Comparaison entre pays"),
         ("f_a33", "A33", "Étude de cas comparative"),
@@ -223,7 +224,7 @@ res("grille_prec", "Grille des précautions méthodologiques", "docs/Grille_prec
     "Une page pour relire un paragraphe ou un graphique de la note (A14, A24, A32, A35).", "modele")
 res("ex_a21", "A21 · Exercice : lire un tableau d'écarts (Sénégal)", "docs/Exercice_A21_lecture_ecarts.docx",
     cat="exo")
-res("lect_c3b", "C3b · La note d'analyse à relire", "docs/Lecture_critique_note_analyse.pdf",
+res("lect_c3b", "C3b · L'extrait de rapport à relire", "docs/Lecture_critique_note_analyse.pdf",
     "Rédigée pour l'exercice, sur les chiffres réels du Sénégal ; ce n'est pas un document officiel.", "exo")
 res("ex_politique", "Exemple de note de politique : Sénégal", "docs/Exemple_note_de_politique_Senegal.pdf",
     "La forme attendue, construite sur les chiffres publiés du rapport PASEC2024 ; "
@@ -549,7 +550,7 @@ def p_dakar():
     corps = f"""<h1>{t("Phase 2 · Atelier présentiel à Dakar")}</h1>
 <p class="intro">{t("Du lundi 25 au vendredi 29 janvier 2027, 6 h 30 en salle par jour. Chaque journée a son diaporama ; les cours, les TP et les fiches d'activité suivent l'ordre de la journée. Apportez votre ordinateur avec R, RStudio et le projet des TP installés.")}</p>
 {sommaire(DAKAR, "", "J")}
-<div class="encadre"><h2>{t("Le fil rouge : la note de politique")}</h2><p>{t("Chaque équipe rédige une note de politique sur un pays, section par section, et la remet le vendredi (A35).")}</p><ul class="simple">{fil}</ul></div>
+<div class="encadre"><h2>{t("Le fil rouge : la note de politique")}</h2><p>{t("Chaque participant rédige une note de politique sur une question et un pays, section par section, et la remet le vendredi (A35). L'étude de cas comparative (A33 et A34) se prépare, elle, en équipe.")}</p><ul class="simple">{fil}</ul></div>
 {"".join(bloc_sequence(s, "J", lib) for s in DAKAR)}"""
     return page("dakar.html", "Atelier de Dakar", corps)
 

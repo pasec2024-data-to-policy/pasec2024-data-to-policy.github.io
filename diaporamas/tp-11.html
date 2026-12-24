@@ -1443,8 +1443,8 @@ display:block!important;
 <td>Formation initiale</td>
 <td>Toute durée</td>
 <td style="text-align: right;">160</td>
-<td style="text-align: right;">-15,9</td>
-<td style="text-align: right;">-5,0</td>
+<td style="text-align: right;">−15,9</td>
+<td style="text-align: right;">−5,0</td>
 <td style="text-align: right;">11,7</td>
 <td style="text-align: right;">0,666</td>
 <td style="text-align: right;">0,741</td>
@@ -1483,8 +1483,8 @@ display:block!important;
 <td>Statut</td>
 <td>Contractuel</td>
 <td style="text-align: right;">157</td>
-<td style="text-align: right;">-36,2</td>
-<td style="text-align: right;">-31,2</td>
+<td style="text-align: right;">−36,2</td>
+<td style="text-align: right;">−31,2</td>
 <td style="text-align: right;">11,7</td>
 <td style="text-align: right;">0,008 *</td>
 <td style="text-align: right;">0,045 *</td>
@@ -1496,8 +1496,8 @@ display:block!important;
 <td style="text-align: right;">77,3</td>
 <td style="text-align: right;">55,1</td>
 <td style="text-align: right;">9,7</td>
-<td style="text-align: right;">0,000 *</td>
-<td style="text-align: right;">0,000 *</td>
+<td style="text-align: right;">&lt; 0,001 *</td>
+<td style="text-align: right;">&lt; 0,001 *</td>
 </tr>
 <tr class="odd">
 <td>Manuel pour enseigner</td>
@@ -1554,15 +1554,15 @@ display:block!important;
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Filles - garçons (varie dans l’école)</td>
-<td style="text-align: right;">-0,6</td>
+<td style="text-align: right;">−0,6</td>
 <td style="text-align: right;">3,2</td>
-<td style="text-align: right;">-6,9 ; 5,7</td>
+<td style="text-align: right;">−6,9 ; 5,7</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Enseignante - enseignant (varie entre écoles)</td>
 <td style="text-align: right;">10,8</td>
 <td style="text-align: right;">12,1</td>
-<td style="text-align: right;">-13,0 ; 34,6</td>
+<td style="text-align: right;">−13,0 ; 34,6</td>
 </tr>
 </tbody>
 </table>
@@ -1589,27 +1589,21 @@ display:block!important;
 <span id="cb9-2"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">group_by</span>(PAYS) <span class="sc">|&gt;</span></span>
 <span id="cb9-3"><a href aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">summarise</span>(<span class="at">eleves =</span> dplyr<span class="sc">::</span><span class="fu">n</span>(),</span>
 <span id="cb9-4"><a href aria-hidden="true" tabindex="-1"></a>    <span class="at">retour_pct =</span> <span class="dv">100</span> <span class="sc">*</span> stats<span class="sc">::</span><span class="fu">weighted.mean</span>(</span>
-<span id="cb9-5"><a href aria-hidden="true" tabindex="-1"></a>      <span class="dv">1</span> <span class="sc">-</span> qp_absent, rwgt0))</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb9-5"><a href aria-hidden="true" tabindex="-1"></a>      <span class="dv">1</span> <span class="sc">-</span> qp_absent, rwgt0)) <span class="sc">|&gt;</span></span>
+<span id="cb9-6"><a href aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(<span class="at">n =</span> <span class="dv">8</span>)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 16 × 3
-   PAYS          eleves retour_pct
-   &lt;fct&gt;          &lt;int&gt;      &lt;dbl&gt;
- 1 BENIN           5301      95.21
- 2 BURUNDI         5798      95.49
- 3 CAMEROUN        6807      89.40
- 4 CONGO           4494      88.63
- 5 CÔTE D&#39;IVOIRE   4607      93.38
- 6 DJIBOUTI        2756      87.99
- 7 GABON           4501      78.61
- 8 GUINEE          5673      90.89
- 9 GUINÉE BISSAU   4469      95.55
-10 MADAGASCAR      5902      81.20
-11 MALI            5614      95.52
-12 NIGÉRIA         7941      95.23
-13 SAO TOME        4265      90.47
-14 SENEGAL         4805      93.70
-15 TCHAD           8623      86.82
-16 TOGO            4796      95.43</code></pre>
+  PAYS          eleves retour_pct
+  &lt;fct&gt;          &lt;int&gt;      &lt;dbl&gt;
+1 BENIN           5301      95.21
+2 BURUNDI         5798      95.49
+3 CAMEROUN        6807      89.40
+4 CONGO           4494      88.63
+5 CÔTE D&#39;IVOIRE   4607      93.38
+6 DJIBOUTI        2756      87.99
+7 GABON           4501      78.61
+8 GUINEE          5673      90.89
+# ℹ 8 more rows</code></pre>
 </div>
 </div>
 <aside class="notes">
@@ -1648,7 +1642,7 @@ display:block!important;
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Score en lecture</td>
-<td style="text-align: right;">-23,7</td>
+<td style="text-align: right;">−23,7</td>
 <td style="text-align: right;">7,7</td>
 <td style="text-align: right;">0,002</td>
 </tr>
@@ -1663,7 +1657,7 @@ display:block!important;
 </div>
 </div>
 <aside class="notes">
-<p>Lecture, Sénégal : les élèves sans questionnaire parents ont un score de -23,7 points par rapport aux autres (p = 0,00) ; l’écart de SES n’est pas significatif (p = 0,50). Sur l’ensemble des pays, en fin de primaire (16 pays, calcul de l’atelier sur les fichiers diffusés), les élèves sans réponse valide à qp05 ont, à pays donné, environ 17 points de moins en lecture et 10 en mathématiques. Même sans écart significatif, écrivez que les résultats tirés du questionnaire parents portent sur les élèves dont les parents ont répondu. Le parcours avancé (A2) fait l’exercice sur le jeu de 2e année, où le simulateur fait dépendre la non-réponse du milieu.</p>
+<p>Lecture, Sénégal : les élèves sans questionnaire parents ont un score de −23,7 points par rapport aux autres (p = 0,002) ; l’écart de SES n’est pas significatif (p = 0,500). Sur l’ensemble des pays, en fin de primaire (16 pays, calcul de l’atelier sur les fichiers diffusés), les élèves sans réponse valide à qp05 ont, à pays donné, environ 17 points de moins en lecture et 10 en mathématiques. Même sans écart significatif, écrivez que les résultats tirés du questionnaire parents portent sur les élèves dont les parents ont répondu. Le parcours avancé (A2) fait l’exercice sur le jeu de 2e année, où le simulateur fait dépendre la non-réponse du milieu.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1682,14 +1676,14 @@ display:block!important;
 <div class="cell-output-display">
 <table class="caption-top">
 <colgroup>
-<col style="width: 28%">
-<col style="width: 18%">
+<col style="width: 27%">
+<col style="width: 17%">
 <col style="width: 8%">
-<col style="width: 7%">
+<col style="width: 6%">
 <col style="width: 10%">
-<col style="width: 7%">
-<col style="width: 9%">
-<col style="width: 9%">
+<col style="width: 6%">
+<col style="width: 11%">
+<col style="width: 11%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -1718,28 +1712,28 @@ display:block!important;
 <td style="text-align: left;">Association des parents</td>
 <td style="text-align: left;">Oui contre non</td>
 <td style="text-align: right;">193</td>
-<td style="text-align: right;">-28,5</td>
-<td style="text-align: right;">-16,0</td>
+<td style="text-align: right;">−28,5</td>
+<td style="text-align: right;">−16,0</td>
 <td style="text-align: right;">3,1</td>
-<td style="text-align: right;">0,000 *</td>
-<td style="text-align: right;">0,000 *</td>
+<td style="text-align: right;">&lt; 0,001 *</td>
+<td style="text-align: right;">&lt; 0,001 *</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Manque de nourriture</td>
 <td style="text-align: left;">Oui contre non</td>
 <td style="text-align: right;">193</td>
-<td style="text-align: right;">-28,3</td>
-<td style="text-align: right;">-17,4</td>
+<td style="text-align: right;">−28,3</td>
+<td style="text-align: right;">−17,4</td>
 <td style="text-align: right;">4,7</td>
-<td style="text-align: right;">0,000 *</td>
-<td style="text-align: right;">0,001 *</td>
+<td style="text-align: right;">&lt; 0,001 *</td>
+<td style="text-align: right;">&lt; 0,001 *</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Éducation du parent</td>
 <td style="text-align: left;">Primaire</td>
 <td style="text-align: right;">193</td>
 <td style="text-align: right;">7,4</td>
-<td style="text-align: right;">-0,5</td>
+<td style="text-align: right;">−0,5</td>
 <td style="text-align: right;">5,5</td>
 <td style="text-align: right;">0,926</td>
 <td style="text-align: right;">0,926</td>
@@ -1761,8 +1755,8 @@ display:block!important;
 <td style="text-align: right;">48,7</td>
 <td style="text-align: right;">28,8</td>
 <td style="text-align: right;">6,4</td>
-<td style="text-align: right;">0,000 *</td>
-<td style="text-align: right;">0,000 *</td>
+<td style="text-align: right;">&lt; 0,001 *</td>
+<td style="text-align: right;">&lt; 0,001 *</td>
 </tr>
 </tbody>
 </table>
@@ -1877,12 +1871,12 @@ display:block!important;
 <div class="cell-output-display">
 <table class="caption-top">
 <colgroup>
-<col style="width: 30%">
-<col style="width: 9%">
+<col style="width: 29%">
+<col style="width: 8%">
 <col style="width: 6%">
 <col style="width: 11%">
 <col style="width: 7%">
-<col style="width: 10%">
+<col style="width: 12%">
 <col style="width: 23%">
 </colgroup>
 <thead>
@@ -1903,14 +1897,14 @@ display:block!important;
 <td style="text-align: right;">35,6</td>
 <td style="text-align: right;">26,4</td>
 <td style="text-align: right;">3,7</td>
-<td style="text-align: right;">0,000 *</td>
+<td style="text-align: right;">&lt; 0,001 *</td>
 <td style="text-align: right;">25,9</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">ind_ressour_scolaires</td>
 <td style="text-align: right;">187</td>
-<td style="text-align: right;">-6,5</td>
-<td style="text-align: right;">-1,3</td>
+<td style="text-align: right;">−6,5</td>
+<td style="text-align: right;">−1,3</td>
 <td style="text-align: right;">3,2</td>
 <td style="text-align: right;">0,689</td>
 <td style="text-align: right;">–</td>
@@ -1921,14 +1915,14 @@ display:block!important;
 <td style="text-align: right;">21,9</td>
 <td style="text-align: right;">19,0</td>
 <td style="text-align: right;">2,0</td>
-<td style="text-align: right;">0,000 *</td>
+<td style="text-align: right;">&lt; 0,001 *</td>
 <td style="text-align: right;">13,3</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">ind_anxiete_scolaire</td>
 <td style="text-align: right;">194</td>
-<td style="text-align: right;">-6,3</td>
-<td style="text-align: right;">-4,8</td>
+<td style="text-align: right;">−6,3</td>
+<td style="text-align: right;">−4,8</td>
 <td style="text-align: right;">2,0</td>
 <td style="text-align: right;">0,017 *</td>
 <td style="text-align: right;">24,7</td>
@@ -1996,7 +1990,7 @@ display:block!important;
 <li>Pour votre pays, utilisez l’association <strong>dans le pays</strong> ; pour comparer des pays, dites ce que la comparaison ne permet pas de conclure.</li>
 </ul>
 <aside class="notes">
-<p>Exemple du rapport PASEC2024 : en mathématiques, la corrélation entre SES moyen et score moyen tombe à 0,23 ; le Burundi a l’indice socio-économique moyen le plus bas et le deuxième score en mathématiques (graphique 4.105, p. 201). Sur la population couverte par le SES : rapport, section 4.5.4, p. 197. Ce qu’une note peut écrire : « Entre pays, le score moyen est plus élevé là où le SES moyen est élevé ; cette relation entre moyennes ne décrit pas la relation entre élèves d’un même pays. » Ce qu’elle ne peut pas écrire : « Améliorer le niveau de vie des familles augmenterait les scores de X points. »</p>
+<p>Exemple du rapport PASEC2024 : en mathématiques, la corrélation entre SES moyen et score moyen tombe à 0,23 ; le Burundi a l’indice socio-économique moyen le plus bas et le troisième score moyen en mathématiques (516,6 points, tableau 3.5 ; le texte de la p. 200 écrit « deuxième »). Sur la population couverte par le SES : rapport, section 4.5.4, p. 197. Ce qu’une note peut écrire : « Entre pays, le score moyen est plus élevé là où le SES moyen est élevé ; cette relation entre moyennes ne décrit pas la relation entre élèves d’un même pays. » Ce qu’elle ne peut pas écrire : « Améliorer le niveau de vie des familles augmenterait les scores de X points. »</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -2205,7 +2199,7 @@ display:block!important;
 </tr>
 <tr class="even">
 <td style="text-align: left;">Manque de nourriture : écart brut / contrôlé</td>
-<td style="text-align: right;">-28,3 / -17,4</td>
+<td style="text-align: right;">−28,3 / −17,4</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Corrélation entre pays, SES moyen et score moyen</td>

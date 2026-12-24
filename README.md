@@ -25,4 +25,11 @@ python outils/construire_site.py
 
 Le script s'arrête si un lien est cassé ou si un fichier de `docs/`, `diaporamas/` ou `scripts/` n'est relié à aucune page.
 
+Pour refaire les fichiers eux-mêmes, à partir des dépôts sources voisins :
+
+```
+python outils/regenerer_documents.py      # documents Word et PDF de docs/ (Word doit être installé)
+python outils/construire_archives.py      # archives ZIP de scripts/
+```
+
 Aucune micro-donnée PASEC, aucun dictionnaire et aucun corrigé ne doivent être déposés dans ce dépôt.

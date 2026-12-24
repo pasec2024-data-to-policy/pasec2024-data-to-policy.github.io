@@ -90,8 +90,7 @@ ggplot2::___("sorties/j9_graphique.png", g, width = 16, height = 10, units = "cm
 # Une première phrase écrite par le code à partir des résultats, à reprendre avec vos mots.
 e <- ecart[1, ]
 cat(sprintf(
-  "Dans %s (%s), %s %% des élèves « %s » sont au-dessus du seuil (IC à 95 %% : %s à %s), contre %s %% des élèves « %s » (%s à %s). %s
-",
+  "Dans %s (%s), %s %% des élèves « %s » sont au-dessus du seuil (IC à 95 %% : %s à %s), contre %s %% des élèves « %s » (%s à %s). %s\n",
   mon_pays, DONNEES,
   fr(tableau$estimation[2]), tolower(tableau$groupe[2]), fr(tableau$ic_bas[2]), fr(tableau$ic_haut[2]),
   fr(tableau$estimation[1]), tolower(tableau$groupe[1]), fr(tableau$ic_bas[1]), fr(tableau$ic_haut[1]),

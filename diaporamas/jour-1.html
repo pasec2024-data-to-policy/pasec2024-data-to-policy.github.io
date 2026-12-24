@@ -1376,7 +1376,7 @@ display:block!important;
 <ul>
 <li>Deux domaines : <strong>lecture</strong> (compréhension de l’écrit) et <strong>mathématiques</strong>.</li>
 <li>Des <strong>cadres de référence</strong> fixent ce qui est évalué : contenus communs aux programmes des pays, processus cognitifs.</li>
-<li>Le volume d’items est réparti en <strong>4 livrets</strong> (cahiers tournants) : chaque élève n’en passe qu’une partie.</li>
+<li>Le volume d’items est réparti en <strong>4 livrets</strong> (cahiers tournants) : chaque élève n’en passe qu’environ la moitié (42 des 84 items de lecture, 46 des 92 items de mathématiques).</li>
 </ul>
 <aside class="notes">
 <p>Source : cadre de référence des tests PASEC2024 de fin de primaire ; rapport international (méthodologie).</p>
@@ -1631,7 +1631,7 @@ display:block!important;
 }</style></aside>
 </section>
 <section class="slide level2">
-<h2>Sans poids, les chiffres publiés seraient faux</h2>
+<h2>Sans poids, on décrit l’échantillon, pas la population</h2>
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top">
@@ -1663,7 +1663,7 @@ display:block!important;
 </div>
 </div>
 <aside class="notes">
-<p>Calcul sur la seule première valeur plausible, pour isoler l’effet du poids (Sénégal). Source : PASEC2024, CONFEMEN. Calculs de l’atelier.</p>
+<p>Au Sénégal, l’effet est net sur la part d’élèves urbains, faible sur le score moyen et le % au seuil ; il peut être plus grand dans d’autres pays ou pour d’autres indicateurs. Calcul sur la seule première valeur plausible, pour isoler l’effet du poids (Sénégal). Source : PASEC2024, CONFEMEN. Calculs de l’atelier.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1687,7 +1687,7 @@ display:block!important;
 <p>Score moyen en lecture (PV1) : erreur-type naïve <strong>1,17</strong>, erreur-type correcte <strong>3,34</strong> : effet de plan d’environ <strong>8,2</strong>.</p>
 </div>
 <aside class="notes">
-<p>Message clé : l’information vient surtout du nombre d’écoles ; ignorer le plan donne des erreurs-types trop petites et des écarts faussement significatifs. L’effet de plan dit combien de fois la variance réelle dépasse celle d’un tirage aléatoire simple : la taille effective de l’échantillon est le nombre d’élèves divisé par cet effet. Ne pas confondre l’erreur-type (précision de la moyenne) et l’écart-type (dispersion des scores des élèves). Calcul sur la première valeur plausible seulement. Source : PASEC2024, CONFEMEN. Calculs de l’atelier.</p>
+<p>Message clé : l’information vient surtout du nombre d’écoles ; ignorer le plan donne des erreurs-types trop petites et des écarts faussement significatifs. L’effet de plan dit combien de fois la variance réelle dépasse celle d’un tirage aléatoire simple : la taille effective de l’échantillon est le nombre d’élèves divisé par cet effet. Ne pas confondre l’erreur-type (précision de la moyenne) et l’écart-type (dispersion des scores des élèves). Le script A12 affiche un effet de plan de 6,1 et non de 8,2 : son erreur-type naïve (1,36) tient déjà compte des poids. Les deux calculs sont justes ; seule la référence change. Calcul sur la première valeur plausible seulement. Source : PASEC2024, CONFEMEN. Calculs de l’atelier.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1703,7 +1703,7 @@ display:block!important;
 <section class="slide level2">
 <h2>Le jackknife JK2 de PASEC2024</h2>
 <ul>
-<li>Les écoles sont regroupées par <strong>paires</strong> : les pseudo-strates, numérotées dans chaque pays.</li>
+<li>Les écoles sont regroupées par <strong>paires</strong> (parfois 3 ou 4) : les pseudo-strates, numérotées dans chaque pays.</li>
 <li>Pour chaque paire, une <strong>réplique</strong> : une école est retirée, l’autre compte double.</li>
 <li><strong>100 répliques</strong> par pays en fin de primaire (90 en fin de collège, 50 en 2e année).</li>
 <li>On refait l’estimation avec chaque réplique ; leur dispersion donne la variance :</li>
@@ -1711,7 +1711,7 @@ display:block!important;
 <p><span class="math display">\[\widehat{V}\left(\hat\theta_0\right) = \sum_{r=1}^{R} \left(\hat\theta_r - \hat\theta_0\right)^2, \qquad R = 100 \text{ en fin de primaire}\]</span></p>
 <p><span class="math inline">\(\hat\theta_0\)</span> : estimation avec le poids final ; <span class="math inline">\(\hat\theta_r\)</span> : estimation avec la réplique <span class="math inline">\(r\)</span>.</p>
 <aside class="notes">
-<p>Montrer une paire au tableau : la réplique met à 0 le poids d’une école et double celui de l’autre ; toutes les autres écoles gardent leur poids final. En JK2, la somme des carrés n’est pas divisée par le nombre de répliques (facteur 1), et l’écart se calcule à l’estimation complète θ0. Les répliques sont dans le fichier (rwgt1 à rwgt100 en fin de primaire) : on ne les construit jamais soi-même. Au Sénégal, chacune des 100 répliques modifie des poids.</p>
+<p>Montrer une paire au tableau : la réplique met à 0 le poids d’une école et double celui de l’autre ; toutes les autres écoles gardent leur poids final. En JK2, la somme des carrés n’est pas divisée par le nombre de répliques (facteur 1), et l’écart se calcule à l’estimation complète θ0. Les répliques sont dans le fichier (rwgt1 à rwgt100 en fin de primaire) : on ne les construit jamais soi-même. Au Sénégal, 2 répliques sur 100 ne modifient aucun poids : une réplique neutre ajoute 0 à la variance.</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;
@@ -1764,7 +1764,7 @@ display:block!important;
 <tbody>
 <tr class="odd">
 <td>Utiliser seulement PV1</td>
-<td>Erreur-type <strong>trop petite</strong></td>
+<td>Ignore l’erreur de mesure : erreur-type <strong>en général trop petite</strong></td>
 </tr>
 <tr class="even">
 <td>Faire la moyenne des 5 PV pour chaque élève, puis analyser</td>
