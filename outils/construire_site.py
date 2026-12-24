@@ -376,6 +376,15 @@ def type_de(href):
     return {"pdf": "PDF", "docx": "Word", "zip": "ZIP", "r": "Script R"}.get(ext, ext.upper())
 
 
+def pptx_de(href):
+    """La version PowerPoint d'un diaporama, si elle est sur le site."""
+    if href.startswith("diaporamas/") and href.endswith(".html"):
+        pp = href[:-5] + ".pptx"
+        if os.path.exists(os.path.join(RACINE, pp)):
+            return pp
+    return ""
+
+
 def li(d, desc=True):
     if "href" not in d:
         return (f'<li class="sans"><span class="tt">{t(d["titre"])}</span>'
@@ -385,6 +394,9 @@ def li(d, desc=True):
     badge = f'<span class="t">{ty}{" · " + tl if tl else ""}</span>'
     ext = ' target="_blank" rel="noopener"' if ty == "Diaporama" else ""
     s = f'<li><a href="{html.escape(d["href"])}"{ext}>{t(d["titre"])}</a> {badge}'
+    pp = pptx_de(d["href"])
+    if pp:
+        s += f' <a class="t alt" href="{pp}" download>PowerPoint · {taille(pp)}</a>'
     if desc and d.get("desc"):
         s += f'<span class="d">{t(d["desc"])}</span>'
     return s + "</li>"
@@ -478,7 +490,7 @@ def p_accueil():
         f'<tr><td>{t(ph)}</td><td>{t(s["quand"])}</td><td><a href="{h}">{t(s["titre"])}</a></td>'
         f'<td>{t(s["rendu"]) if s["rendu"] else "—"}</td></tr>' for ph, h, s in lignes)
     corps = f"""<h1>{t("Exploiter les données du PASEC : de l'analyse à la note de politique")}</h1>
-<p class="intro">{t("Toutes les ressources de la formation, rangées dans l'ordre du programme : 10 jours d'E-Campus à distance, puis 5 jours d'atelier à Dakar. Les diaporamas s'ouvrent dans le navigateur ; avancez avec les flèches du clavier.")}</p>
+<p class="intro">{t("Toutes les ressources de la formation, rangées dans l'ordre du programme : 10 jours d'E-Campus à distance, puis 5 jours d'atelier à Dakar. Les diaporamas s'ouvrent dans le navigateur ; avancez avec les flèches du clavier. Chacun existe aussi en PowerPoint, à télécharger.")}</p>
 <h2>{t("Par où commencer ?")}</h2>
 <div class="cartes">
 {carte("apprendre-r.html#demarrer", "1. Installer R et RStudio", "Le guide d'installation, le livret des premiers pas et le manuel R, accessibles à tout moment.")}
@@ -614,6 +626,7 @@ ul{list-style:none;padding:0;margin:0}
 li{padding:9px 0;border-bottom:1px solid #f0eadf}
 li a{font-weight:600}
 li.sans .tt{font-weight:600;color:#57514b}
+a.t.alt{font-weight:600;text-decoration:none;border-color:#8a5512;color:#8a5512}a.t.alt:hover{background:#faf7f1}
 .t{display:inline-block;font-size:.72rem;border:1px solid #c2b59b;border-radius:3px;padding:0 6px;margin-left:4px;color:#57514b;white-space:nowrap;vertical-align:1px}
 .d{display:block;color:#57514b;font-size:.93rem}
 .cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
@@ -657,6 +670,8 @@ def controler():
     for d in R.values():
         if not d["href"].startswith("http"):
             lies.add(d["href"])
+            if pptx_de(d["href"]):
+                lies.add(pptx_de(d["href"]))
             if not os.path.exists(os.path.join(RACINE, d["href"])):
                 erreurs.append("lien cassé : " + d["href"])
         if d["cat"] not in dict(CATALOGUE):
