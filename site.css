@@ -1,0 +1,62 @@
+*{box-sizing:border-box}
+html{scroll-padding-top:64px}
+body{margin:0;border-top:5px solid #d38d2d;font:17px/1.6 "Segoe UI",system-ui,sans-serif;color:#262321;background:#fff}
+.in{max-width:1000px;margin:auto;padding:0 20px}
+a{color:#8a5512}
+a:focus-visible{outline:3px solid #d38d2d;outline-offset:2px}
+.saut{position:absolute;left:-999px}.saut:focus{left:12px;top:12px;background:#fff;padding:8px 12px;z-index:9}
+header{background:#faf7f1;border-bottom:1px solid #e6dfd1}
+header>.in{padding-top:22px;padding-bottom:16px}
+.logos{display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.logos img{height:56px;width:auto}.logos img[alt="Fondation Gates"]{height:34px}
+.sur-titre{margin:0;font-size:.9rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#8a5512}
+.titre-officiel{margin:.15rem 0 0;font-size:1.15rem;font-weight:600;line-height:1.35}
+.dates{margin:.3rem 0 0;color:#57514b}
+nav[aria-label="Pages du site"]{position:sticky;top:0;z-index:5;background:#fff;border-top:1px solid #e6dfd1;box-shadow:0 1px 0 #e6dfd1}
+nav[aria-label="Pages du site"] .in{display:flex;gap:4px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+nav[aria-label="Pages du site"] a{padding:7px 14px;border-radius:5px;text-decoration:none;font-weight:600}
+nav[aria-label="Pages du site"] a:hover{background:#faf7f1}
+nav[aria-label="Pages du site"] a[aria-current]{background:#8a5512;color:#fff}
+main{padding-bottom:20px}
+h1{font-size:1.9rem;line-height:1.25;margin:1.6rem 0 .4rem}
+h2{border-bottom:1px solid #e6dfd1;margin-top:2.2rem;font-size:1.4rem}
+h3{margin:.8rem 0 .2rem;font-size:1rem;text-transform:uppercase;letter-spacing:.03em;color:#57514b}
+.intro{font-size:1.05rem;color:#3d3833}
+.note{background:#faf7f1;border-left:4px solid #d38d2d;padding:10px 16px}
+ul{list-style:none;padding:0;margin:0}
+li{padding:9px 0;border-bottom:1px solid #f0eadf}
+li a{font-weight:600}
+li.sans .tt{font-weight:600;color:#57514b}
+.t{display:inline-block;font-size:.72rem;border:1px solid #c2b59b;border-radius:3px;padding:0 6px;margin-left:4px;color:#57514b;white-space:nowrap;vertical-align:1px}
+.d{display:block;color:#57514b;font-size:.93rem}
+.cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.carte{display:block;border:1px solid #e6dfd1;border-top:4px solid #d38d2d;border-radius:6px;padding:14px 16px;text-decoration:none;color:inherit;background:#fff}
+.carte:hover{background:#faf7f1}.carte strong{display:block;color:#8a5512;font-size:1.05rem;margin-bottom:4px}.carte span{font-size:.93rem;color:#3d3833}
+.tab{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.94rem}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #e6dfd1;vertical-align:top}
+th{background:#f2f2f2}
+.encadre{background:#faf7f1;border:1px solid #e6dfd1;border-radius:6px;padding:4px 18px 12px;margin-top:1.6rem}
+.encadre h2{border:0;margin-top:.8rem}
+.jalons li{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.quand{min-width:150px;color:#57514b}
+.sommaire ol{list-style:none;padding:0;margin:1.4rem 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px}
+.sommaire li{border:0;padding:0}
+.sommaire a{display:block;border:1px solid #e6dfd1;border-radius:6px;padding:8px 12px;text-decoration:none}
+.sommaire a:hover{background:#faf7f1}
+.num{display:inline-block;min-width:2.3em;background:#8a5512;color:#fff;border-radius:4px;padding:0 6px;text-align:center;font-size:.85em;margin-right:4px}
+.seq{border-top:3px solid #d38d2d;margin-top:2.6rem;padding-top:.2rem}
+.seq h2{border:0;margin:.6rem 0 0}
+.meta{margin:.1rem 0;color:#57514b;font-weight:600}
+.rendu{margin:.3rem 0 .6rem;background:#faf7f1;border-left:4px solid #d38d2d;padding:6px 12px}
+.cols{display:grid;grid-template-columns:1fr;gap:4px 28px}
+@media(min-width:820px){.cols{grid-template-columns:1fr 1fr}}
+.ancres{display:flex;gap:8px;flex-wrap:wrap;margin:1rem 0}
+.ancres a{border:1px solid #c2b59b;border-radius:14px;padding:2px 12px;font-size:.9rem;text-decoration:none}
+.filtre{margin:1rem 0}.filtre label{font-weight:600;display:block}
+.filtre input{width:100%;max-width:520px;font:inherit;padding:8px 12px;border:1px solid #c2b59b;border-radius:5px}
+.nb{font-weight:400;color:#57514b;font-size:.9em}
+footer{border-top:1px solid #e6dfd1;margin-top:48px;padding:20px 0 32px;text-align:center;font-size:.92rem;background:#faf7f1}
+footer p{margin:.3rem 0}
+@media(max-width:600px){.logos{gap:16px}.logos img{height:40px}.logos img[alt="Fondation Gates"]{height:24px}h1{font-size:1.55rem}.titre-officiel{font-size:1rem}nav[aria-label="Pages du site"] a{padding:5px 9px}}
+@media print{nav,.saut,.filtre,.ancres{display:none}body{border:0}a{color:#000}.seq{break-inside:avoid-page}}
