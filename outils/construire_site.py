@@ -214,7 +214,7 @@ for cle, code, titre in [
         ("f_a34", "A34", "Présentation des études de cas"),
         ("f_a35", "A35", "Évaluation finale : remise de la note")]:
     res(cle, f"Fiche {code} · {titre}", f"docs/Fiche_{code}.pdf", cat="fiche")
-res("items_c1", "C1 · Items fictifs : support de l'exercice", "docs/Items_fictifs_cours1.pdf", cat="exo")
+res("items_c1", "C1 · Neuf items du PASEC : support de l'exercice", "docs/Items_PASEC_cours1.pdf", cat="exo")
 res("ex_a12", "A12 · Exercice : le JK2 à la main", "docs/Exercice_A12_JK2_a_la_main.docx", cat="exo")
 res("grille_cadrage", "AC · Grille de revue d'une note de cadrage", "docs/Grille_revue_cadrage.pdf",
     "Une page par note relue, avec la règle de constitution des équipes.", "exo")

@@ -1179,18 +1179,19 @@ display:block!important;
 <section class="slide level2">
 <h2>Objets, vecteurs, fonctions</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href aria-hidden="true" tabindex="-1"></a>scores <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">480</span>, <span class="dv">512</span>, <span class="dv">547</span>, <span class="dv">495</span>)</span>
-<span id="cb1-2"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(scores)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href aria-hidden="true" tabindex="-1"></a><span class="co"># Score moyen en lecture : Bénin, Gabon, Mali, Sénégal (PASEC2024)</span></span>
+<span id="cb1-2"><a href aria-hidden="true" tabindex="-1"></a>scores <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">515.1</span>, <span class="fl">595.8</span>, <span class="fl">439.2</span>, <span class="fl">543.8</span>)</span>
+<span id="cb1-3"><a href aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(scores)</span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 508.5</code></pre>
+<pre><code>[1] 523.475</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href aria-hidden="true" tabindex="-1"></a>scores <span class="sc">&gt;</span> <span class="fl">518.37</span></span></code></pre></div><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] FALSE FALSE  TRUE FALSE</code></pre>
+<pre><code>[1] FALSE  TRUE FALSE  TRUE</code></pre>
 </div>
 </div>
 <aside class="notes">
-<p>Script : « La flèche crée un objet. c() assemble des valeurs. mean() est une fonction. La dernière ligne compare chaque score au seuil : R répond VRAI ou FAUX pour chaque élève. »</p>
+<p>Script : « La flèche crée un objet. c() assemble des valeurs. mean() est une fonction. La dernière ligne compare chaque moyenne au seuil : R répond VRAI ou FAUX pour chaque pays. Une moyenne au-dessus du seuil ne dit pas combien d’élèves l’atteignent. »</p>
 <style type="text/css">
 span.MJX_Assistive_MathML {
 position:absolute!important;

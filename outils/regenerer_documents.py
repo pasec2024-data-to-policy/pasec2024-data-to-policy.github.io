@@ -20,7 +20,7 @@ DOCS = SITE / "docs"
 
 GENERATEURS = [
     "tp-r/fiches/generer_fiches.py", "tp-r/fiches/generer_fiches_synthese.py", "tp-r/fiches/generer_aide_memoire.py",
-    "tp-r/fiches/generer_exercices_a12_a21.py", "tp-r/fiches/generer_items_fictifs.py",
+    "tp-r/fiches/generer_exercices_a12_a21.py", "tp-r/fiches/generer_items_cours1.py",
     "tp-r/fiches/generer_lecture_critique.py", "tp-r/fiches/generer_outils_animation.py",
     "tp-r/fiches/generer_references.py", "tp-r/fiches/generer_guide_facilitateur.py",
     "tp-r/fiches/generer_note_methodes.py",
