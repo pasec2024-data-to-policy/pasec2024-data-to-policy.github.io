@@ -29,6 +29,7 @@ GENERATEURS = [
     "e-campus/outils/generer_guide_tuteurs.py", "e-campus/outils/generer_module2.py",
     "e-campus/outils/generer_ressources_complementaires.py", "e-campus/defi-groupe/generer_defi.py",
     "e-campus/quiz/generer_gift.py", "e-campus/quiz/generer_corriges.py",
+    "e-campus/quiz/generer_quiz_word.py",
     "evaluation/grilles/generer_defi.py", "evaluation/grilles/generer_jury.py", "evaluation/grilles/generer_note_a35.py",
     "evaluation/pre-post-test/generer.py", "evaluation/satisfaction/generer_satisfaction.py",
     "evaluation/suivi/generer_suivi.py", "evaluation/attestation/generer_attestation.py",
